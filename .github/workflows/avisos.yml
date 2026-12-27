@@ -1,22 +1,27 @@
 name: Avisos de pagos
 on:
   schedule:
-    - cron: '0 15 * * *'      # 9:00 a.m. hora de Monterrey (UTC-6): pagos por vencer
     - cron: '*/15 * * * *'    # cada 15 min: "ya pagué mi parte", confirmaciones y recordatorios de pagos compartidos
   workflow_dispatch:
     inputs:
       prueba:
         description: 'Mandar un aviso de prueba a todos'
         type: boolean
-        default: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: mispagos-avisos
+  cancel-in-progress: false
 jobs:
   avisar:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install --no-save firebase-admin@12.7.0 web-push@3.6.7
       - run: node .github/avisos.js
         env:

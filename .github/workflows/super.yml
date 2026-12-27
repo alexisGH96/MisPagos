@@ -10,16 +10,33 @@ permissions:
 jobs:
   precios:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: node .github/super.js
       - run: |
           if git diff --quiet -- web/super.json 2>/dev/null && git ls-files --error-unmatch web/super.json >/dev/null 2>&1; then echo "sin cambios"; exit 0; fi
           git config user.name "Mis Pagos (robot)"; git config user.email "robot@mispagos.local"
           git add web/super.json && git commit -m "precios del super" && git push
+  copiar:
+    needs: precios
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    concurrency:
+      group: mispagos-hosting
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       # un push del robot no dispara otros flujos: la copia en Firebase se publica aquí mismo
       - run: npm install --no-save firebase-admin@12.7.0 && node .github/hosting.js
         env:
