@@ -27,16 +27,21 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   for (const [n, [q, req]] of Object.entries(A)) {
     try {
       const r = await fetch('https://www.chedraui.com.mx/api/catalog_system/pub/products/search?ft=' + encodeURIComponent(q) + '&_from=0&_to=19', {headers: {'User-Agent': 'Mozilla/5.0 (Linux; Android 15) Chrome/131.0 Mobile', 'Accept': 'application/json'}, signal: AbortSignal.timeout(20000)});
-      const a = JSON.parse(await r.text());
-      const prods = a.map(p => ({n: p.productName, p: +((((p.items || [])[0] || {}).sellers || [])[0] || {commertialOffer: {}}).commertialOffer.Price || 0, d: (((p.items || [])[0] || {}).sellers || [])[0]?.commertialOffer?.AvailableQuantity > 0}))
-        .filter(x => x.p > 0 && x.d !== false && req.map(norm).every(w => norm(x.n).replace(/\s/g, '').includes(w.replace(/\s/g, '')) || norm(x.n).includes(w))
+      if(!r.ok) throw Error();
+      const a = await r.json();
+      const prods = a.map(p => {
+        const oferta = p?.items?.[0]?.sellers?.[0]?.commertialOffer;
+        return {n:p?.productName, p:Number(oferta?.Price), d:oferta?.AvailableQuantity > 0};
+      })
+        .filter(x => x.n && Number.isFinite(x.p) && x.p > 0 && x.d && req.map(norm).every(w => norm(x.n).replace(/\s/g, '').includes(w.replace(/\s/g, '')) || norm(x.n).includes(w))
           && norm(x.n).startsWith(norm(req[0]).slice(0, 5))   /* el producto empieza con el artículo: fuera "Semilla de jitomate", "Gelatina de limón"… */
           && !/\b(semilla|sin cloro|sopa de|gelatina|chorizo|salchicha|refresco mirinda|infantil|kids|bebe)\b/.test(norm(x.n)));
       if (prods.length) { prods.sort((x, y) => x.p - y.p); out.art[n] = {min: prods[0], top: prods.slice(0, 3)}; ok++; }
-    } catch (e) { console.log(n + ': ' + e.message); }
+    } catch (e) { console.log('Consulta de precio no disponible'); }
     await espera(350);
   }
-  if (ok < 10) { console.log('::error::Muy pocos precios (' + ok + '): no se actualiza super.json'); process.exit(1); }
+  const previos = fs.existsSync('web/super.json') ? Object.keys(JSON.parse(fs.readFileSync('web/super.json','utf8')).art || {}).length : 0;
+  if (ok < Math.max(10, Math.ceil(previos * 0.7))) { console.log('::error::Muy pocos precios (' + ok + '): no se actualiza super.json'); process.exit(1); }
   fs.writeFileSync('web/super.json', JSON.stringify(out));
   console.log(`::notice::Precios del súper: ${ok} de ${Object.keys(A).length} artículos`);
 })();

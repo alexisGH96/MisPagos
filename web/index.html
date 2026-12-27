@@ -76,7 +76,7 @@ h2{font-size:19px;margin:24px 4px 12px}
 .pago .nom{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .der{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .est-nar{background:var(--t-nar)} .est-ama{background:var(--t-ama)} .est-ver{background:var(--t-ver)} .est-azu{background:var(--t-azu)} .est-roj{background:var(--t-roj)}
-.prox{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 24px 45px;margin:-14px -24px -40px !important;margin:0 -16px;padding-left:16px;scrollbar-width:none}   /* 13.4.16, ítem 1: hueco cápsulas→"Registro de pagos" = 29 px: 45 de padding − 40 de margen + 24 del margen superior del h2 = 29 (antes 78−40+24 = 62) */
+.prox{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 16px 45px;margin:-14px -16px -40px;scrollbar-width:none}   /* 13.4.16, ítem 1: hueco cápsulas→"Registro de pagos" = 29 px: 45 de padding − 40 de margen + 24 del margen superior del h2 = 29 (antes 78−40+24 = 62) */
 .prox::-webkit-scrollbar{display:none}
 .pc{flex:0 0 190px;scroll-snap-align:start;background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:14px;text-align:left}
 /* barra de navegación */
@@ -684,7 +684,7 @@ button:active,.pago:active,.pc:active,a.btn:active{transform:scale(.97);transiti
 @media (prefers-reduced-motion: reduce){#entrada *{animation:none!important;transition:none!important}}
 
 .avCont{position:relative}
-.avCont .avX{position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;border-radius:50%;border:0;background:color-mix(in srgb, var(--fg) 10%, transparent);color:var(--fg);font-size:14px;font-weight:800;display:grid;place-items:center}
+.avCont .avX{position:absolute;top:1px;right:1px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:color-mix(in srgb, var(--fg) 10%, transparent);color:var(--fg);font-size:14px;font-weight:800;display:grid;place-items:center}
 
 .tjIcono .cvBlanco{fill:#fff}
 :root[data-tema="glassd"] .tjIcono .cvBlanco{fill:#030304}
@@ -712,10 +712,19 @@ function cargar(){
   try{ const d = JSON.parse(localStorage.getItem(LS)); if(d && d.pagos) return d; }catch(e){}
   return {pagos:[], nombre:'', tema:'auto', quincena:15, personas:[], ingreso:0, ingresoPago:'', ingresoFrec:0, otros:0};
 }
-function guardar(){ try{ localStorage.setItem(LS, JSON.stringify(D)); }catch(e){ aviso('No se pudo guardar en este navegador'); } if(typeof programarAvisos === 'function') programarAvisos(); }
+function guardar(){
+  try{ localStorage.setItem(LS, JSON.stringify(D)); }
+  catch(e){ aviso('No se pudo guardar. Revisa el espacio disponible en el navegador.'); return false; }
+  if(typeof programarAvisos === 'function') programarAvisos();
+  return true;
+}
 
 const DIA = 86400000;
-const vibrar = p => { if(navigator.vibrate) navigator.vibrate(p); };   /* en iPhone la web no puede vibrar: se ignora sin error */
+let pulsosUI = 0;
+const vibrar = p => {
+  pulsosUI++;
+  try{ navigator.vibrate?.(p); }catch(e){ /* La vibración es opcional. */ }
+};   /* en iPhone la web no puede vibrar: se ignora sin error */
 function hoy(){ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fecha(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
@@ -850,7 +859,7 @@ const SUG_CAMPO = {
   tienda:['Walmart','Bodega Aurrerá','Soriana','HEB','Chedraui','La Comer','Fresko','City Market','Costco',"Sam's Club",'Smart','Mi Tienda del Ahorro','S-Mart','Oxxo','7-Eleven','Mercado o tianguis'],
   vehiculo:['Nissan Versa','Nissan March','Nissan Sentra','Nissan Kicks','Nissan X-Trail','Nissan NP300','Chevrolet Aveo','Chevrolet Onix','Chevrolet Tracker','Chevrolet Captiva','Chevrolet Groove','Volkswagen Jetta','Volkswagen Vento','Volkswagen Virtus','Volkswagen T-Cross','Volkswagen Taos','Volkswagen Tiguan','Toyota Corolla','Toyota Yaris','Toyota RAV4','Toyota Hilux','Toyota Avanza','Kia Rio','Kia K3','Kia Seltos','Kia Sportage','Kia Sonet','Mazda 2','Mazda 3','Mazda CX-3','Mazda CX-30','Mazda CX-5','Honda City','Honda Civic','Honda HR-V','Honda CR-V','Hyundai Grand i10','Hyundai Creta','Hyundai Tucson','MG 5','MG ZS','MG HS','Chirey Tiggo 2','Chirey Tiggo 4','Chirey Tiggo 7','BYD Dolphin Mini','BYD Seagull','Renault Kwid','Renault Duster','Suzuki Swift','Suzuki Ertiga','Ford Ranger','Ford Territory','Jeep Compass','Peugeot 2008','Mitsubishi L200','Ram 700'],
   aseguradora:['GNP','AXA','Qualitas','HDI','Mapfre','Chubb','MetLife','Banorte Seguros','Seguros Monterrey New York Life','Allianz','Zurich','Inbursa','BBVA Seguros','Afirme','Atlas'],
-  cubre:['Mi auto','Gastos médicos mayores','Mi familia (vida)','Mi casa','Mi mascota','Mi celular'],
+  cubre:['Mi auto','Gastos médicos mayores','Mi familia (vida)','Mi casa','Mi mascota','Mi teléfono'],
   donde:['Nu','Mercado Pago','Hey Banco','Klar','Stori','Cetesdirecto','Afore','Cuenta de nómina','Alcancía','Tanda'],
   get financiera(){ return INSTITUCIONES.carro; }, get institucion(){ return INSTITUCIONES.hipoteca; }, get acreedor(){ return INSTITUCIONES.prestamo; }};
 /* la lista de sugerencias del nombre cambia con el tipo: créditos → sus instituciones; lo demás → el catálogo de suscripciones */
@@ -863,7 +872,7 @@ function msiForm(f){
   const m = f.cat && f.cat.value === 'msi', fr = f.querySelector('select[name="frec"]'), lf = fr && fr.previousElementSibling;
   if(fr){ fr.style.display = m ? 'none' : ''; if(lf && lf.tagName === 'LABEL') lf.style.display = m ? 'none' : ''; if(m) fr.value = 'M1'; }
   const mo = f.monto; if(mo){ mo.readOnly = m; mo.style.opacity = m ? .55 : ''; mo.placeholder = m ? 'Se calcula sola' : '$0'; }
-  const lv = f.vence && f.vence.previousElementSibling; if(lv && lv.tagName === 'LABEL' && m) lv.textContent = 'Fecha de pago';
+  const lv = f.vence && f.vence.previousElementSibling; if(lv && !m) lv.textContent = 'Fecha de pago';
   /* 13.10.5: en compra a meses la fecha sale de la tarjeta: no se elige, solo se muestra */
   if(f.vence){ f.vence.readOnly = m; f.vence.style.opacity = m ? .75 : ''; f.vence.style.pointerEvents = m ? 'none' : '';
     if(m){ const pc = f.pagoCon, tj = pc && D.pagos.find(z => String(z.id) === String(pc.value));
@@ -970,7 +979,8 @@ function notificarHtml(p){
 /* ---- ítem 6: borrar la notificación de un movimiento que ya se resolvió dentro de la app ---- */
 function limpiarAvisos(p){
   const nom = sinPrefijo(p ? p.nombre : '').toLowerCase();
-  if(nom) D.historial = (D.historial || []).filter(a => !String(a.tx || '').toLowerCase().includes(nom));
+  // No borrar movimientos de otros pagos cuyo nombre contiene el mismo texto.
+  if(p?.id && p.vence) D.historial = (D.historial || []).filter(a => a.pagoId !== p.id || a.vencimiento !== p.vence);
   if('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications().then(ns => ns.forEach(n => { if(!nom || (n.body || '').toLowerCase().includes(nom) || (n.title || '').toLowerCase().includes(nom)) n.close(); })).catch(() => {})).catch(() => {});
   /* limitación: en iOS las notificaciones push que ya se mostraron fuera de la app no siempre se pueden cerrar desde la web; las de la lista de Avisos sí se borran siempre. */
 }
@@ -986,7 +996,7 @@ const esCredito = c => c === 'tarjeta' || c === 'tienda' || c === 'credapp';
 const tipoCredDe = c => c === 'tienda' ? 'departamental' : c === 'credapp' ? 'app' : 'tarjeta';
 const catDeCredito = t => t === 'departamental' ? 'tienda' : t === 'app' ? 'credapp' : 'tarjeta';
 function frecsDe(c){
-  if(esCredito(c)) return ['M1','U','M12']; if(c === 'streaming') return ['U','M1','M6','M12']; if(c === 'renta') return ['U','M1','M2','M6','M12'];
+  if(c === 'tarjeta' || c === 'tienda') return ['M1','U','M12']; if(c === 'streaming') return ['U','M1','M6','M12']; if(c === 'renta') return ['U','M1','M2','M6','M12'];
   if(c === 'telefono' || c === 'internet') return ['M1','M6','M12']; if(c === 'grupo') return ['D7','D15','M1']; if(c === 'luz') return ['M1','M2','M3'];
   const F = {credapp:['M1','D15','U'], hipoteca:['M1','D15'], carro:['M1','D15'], prestamo:['M1','D15','D7','U'], seguro:['M12','M6','M3','M1'], despensa:['D7','D15','M1','U'], gasolina:['D7','D15','M1','U'], salud:['U','M1','M2','M3','M6','M12'], escuela:['M1','M12','M6','U'], personal:['D7','D15','M1','U'], proveedor:['U','D7','D15','M1'], ahorro:['D7','D15','M1','U'], extra:['U']};
   if(F[c]) return F[c];
@@ -997,13 +1007,13 @@ function sumarMes(s, n, ancla){
   const max = new Date(y, m + 1, 0).getDate();
   return iso(new Date(y, m, Math.min(ancla || d.getDate(), max)));
 }
+function moverDias(s, n){
+  const d = fecha(s); d.setDate(d.getDate() + n); return iso(d);
+}
 function siguiente(p){
-  switch(p.frec){
-    case 'M1': return sumarMes(p.vence, 1, p.ancla); case 'M2': return sumarMes(p.vence, 2, p.ancla);
-    case 'M3': return sumarMes(p.vence, 3, p.ancla); case 'M12': return sumarMes(p.vence, 12, p.ancla);
-    case 'D15': return iso(new Date(fecha(p.vence).getTime() + 15*DIA));
-    case 'D7': return iso(new Date(fecha(p.vence).getTime() + 7*DIA));
-  } return p.vence;
+  if(!Object.prototype.hasOwnProperty.call(FRECS, p.frec) || p.frec === 'U') return p.vence;
+  const n = +p.frec.slice(1);
+  return p.frec.startsWith('D') ? moverDias(p.vence, n) : sumarMes(p.vence, n, p.ancla);
 }
 /* los pagados avanzan solos al siguiente periodo cuando pasa su fecha */
 const MESC = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -1077,7 +1087,7 @@ function sugPersona(inp, alTerminar){
 function genteIniciar(p){
   window._gMod = p.modoGrupo || 'igual';
   if(p.grupo && p.grupo.length) window._gente = p.grupo.map(m => ({n:m.n, v:window._gMod === 'pct' ? String(m.pc ?? '') : window._gMod === 'monto' ? String(m.mf || '') : ''}));
-  else if(p.conQuien){ if(p.miFijo){ window._gMod = 'monto'; window._gente = [{n:p.conQuien, v:String(Math.max(0, num(p.monto) - num(p.miFijo)))}]; } else if((p.miParte || 50) !== 50){ window._gMod = 'pct'; window._gente = [{n:p.conQuien, v:String(100 - p.miParte)}]; } else window._gente = [{n:p.conQuien, v:''}]; }
+  else if(p.conQuien){ if(p.miFijo){ window._gMod = 'monto'; window._gente = [{n:p.conQuien, v:String(Math.max(0, num(p.monto) - num(p.miFijo)))}]; } else if((p.miParte ?? 50) !== 50){ window._gMod = 'pct'; window._gente = [{n:p.conQuien, v:String(100 - p.miParte)}]; } else window._gente = [{n:p.conQuien, v:''}]; }
   else window._gente = [];
   const sel = document.querySelector('select[name="modoGrupo"]'); if(sel) sel.value = window._gMod;
   gentePintar();
@@ -1111,23 +1121,46 @@ function genteGuardar(x, f){
   const nuevo = gente.map(g => { const m = {n:g.n}; if(modo === 'pct') m.pc = num(g.v); else if(modo === 'monto') m.mf = String(g.v || ''); const o = viejo.find(z => z.n.toLowerCase() === g.n.toLowerCase()); if(o){ m.nid = o.nid || ''; m.nfi = o.nfi || ''; m.nes = o.nes || ''; } return m; });
   D.borrarDocs = (D.borrarDocs || []).concat(viejo.filter(o => o.nid && (!x.compartido || !gente.some(g => g.n.toLowerCase() === o.n.toLowerCase()))).map(o => o.nid));
   const eraUno = viejo.length < 2, esM = x.compartido && gente.length >= 2;
+  if(x.nubeId && (!x.compartido || !nuevo.some(m => m.n.toLowerCase() === (x.conQuien || '').toLowerCase()))){
+    D.borrarDocs.push(x.nubeId);
+    x.nubeId = ''; x.nubeFirma = ''; x.nubeEstado = '';
+  }
+  if(!x.compartido || nuevo.length === 1) nuevo.forEach(m => {
+    if(x.compartido && !eraUno && m.nid){ x.nubeId = m.nid; x.nubeEstado = m.nes; x.nubeFirma = ''; }
+    delete m.nid; delete m.nfi; delete m.nes;
+  });
   if(esM && eraUno && x.nubeId){ const m0 = nuevo.find(m => m.n.toLowerCase() === (x.conQuien || '').toLowerCase()); if(m0){ m0.nid = x.nubeId; m0.nes = x.nubeEstado || ''; } x.nubeId = ''; x.nubeFirma = ''; }
-  if(!esM && !eraUno && nuevo.length === 1 && nuevo[0].nid){ x.nubeId = nuevo[0].nid; x.nubeEstado = nuevo[0].nes; x.nubeFirma = ''; }
   x.grupo = nuevo; x.modoGrupo = modo; const t = num(x.monto);
   if(!gente.length){ x.conQuien = ''; return; }
   x.conQuien = gente[0].n;
   if(gente.length === 1){ if(modo === 'monto' && t){ x.miFijo = String(Math.max(0, t - num(gente[0].v))); x.miParte = Math.round(num(x.miFijo) / t * 100); } else if(modo === 'pct'){ x.miFijo = ''; x.miParte = Math.max(0, Math.min(100, Math.round(100 - num(gente[0].v)))); } else { x.miFijo = ''; x.miParte = 50; } }
   else { x.miFijo = ''; x.miParte = t ? Math.round(miParteMonto(x) / t * 100) : Math.round(100 / (gente.length + 1)); }
 }
+const avisoTarjeta = 'Al compartir el gasto se envían la cuenta, la referencia y el titular si los guardaste. Activa la opción de tarjeta solo si quieres compartir también número, vencimiento y CVV.';
 function datosUpd(f){ const v = datosVis(f.cat.value || adivinarCat(f.nombre.value), !!(f.compartido && f.compartido.checked));
   const m = (el, on) => { if(el) el.style.display = on ? '' : 'none'; };
+  const ayuda = f.querySelector('#avisoDatos');
+  m(f.querySelector('#permisoTj'), v.tj);
+  if(ayuda) ayuda.textContent = v.tj ? avisoTarjeta : v.alguno ? 'Las personas que agregues podrán ver los datos para pagar que guardes en este pago.' : '';
+  m(f.querySelector('#metodoPago'), !v.tj);
   m(document.getElementById('datosTit'), v.alguno); m(f.numServicio, v.srv); m(document.getElementById('tjBox'), v.tj); m(f.cuenta, v.cta); m(f.referencia, v.ref); m(f.titular, v.tit); }
 function perUpd(f){ const p = D.pagos.find(x => x.id === +f.dataset.id) || {vence: iso(hoy()), periodo:''}; const cat = f.cat.value || adivinarCat(f.nombre.value);
   document.getElementById('perBox').innerHTML = perHtml(p, f.frec.value, cat);
   datosUpd(f); }
 function avanzar(){
   let cambio = false;
-  D.pagos.forEach(p => { while(p.pagado && p.frec !== 'U' && dias(p.vence) < 0){ p.vence = siguiente(p); if(p.periodo) p.periodo = correrPer(p.periodo, mesesPer(p.frec)); p.pagado = false; cambio = true; } });
+  const hoyISO = iso(hoy());
+  for(const p of D.pagos){
+    if(!p.pagado || p.frec === 'U' || p.vence >= hoyISO) continue;
+    const ultimo = (p.hist || []).slice(-1)[0];
+    if((p.pagadoDia || (ultimo && ultimo.v === p.vence && ultimo.f)) >= hoyISO) continue;
+    const nueva = siguiente(p);
+    if(nueva <= p.vence) continue;
+    if(!p.ancla) p.ancla = fecha(p.vence).getDate();
+    p.vence = nueva;
+    if(p.periodo) p.periodo = correrPer(p.periodo, mesesPer(p.frec));
+    p.pagado = false; p.pagadoDia = ''; cambio = true;
+  }
   if(cambio) guardar();
 }
 function estado(p){
@@ -1139,14 +1172,14 @@ function estado(p){
 const esMulti = p => !!(p.compartido && p.grupo && p.grupo.length >= 2);
 const parteMiembro = (p, i) => { const m = p.grupo[i] || {}, t = num(p.monto); return p.modoGrupo === 'pct' ? t * Math.max(0, Math.min(100, +m.pc || 0)) / 100 : p.modoGrupo === 'monto' ? Math.max(0, Math.min(t, num(m.mf))) : t / (p.grupo.length + 1); };
 const pctMiembro = (p, i) => { const t = num(p.monto); return t > 0 ? parteMiembro(p, i) / t * 100 : (p.modoGrupo === 'pct' ? +(p.grupo[i] || {}).pc || 0 : 100 / (p.grupo.length + 1)); };
-const miParteMonto = p => esMulti(p) ? Math.max(0, num(p.monto) - p.grupo.reduce((s0, _, i) => s0 + parteMiembro(p, i), 0)) : p.miFijo ? Math.min(num(p.monto), num(p.miFijo)) : num(p.monto) * (p.miParte || 50) / 100;
+const miParteMonto = p => esMulti(p) ? Math.max(0, num(p.monto) - p.grupo.reduce((s0, _, i) => s0 + parteMiembro(p, i), 0)) : p.miFijo ? Math.min(num(p.monto), num(p.miFijo)) : num(p.monto) * (p.miParte ?? 50) / 100;
 const miMonto = p => (p.pagoCon && !p.credito) ? 0 : (p.compartido ? miParteMonto(p) : num(p.monto));   // solo tu parte; con tarjeta va incluido en ella
 function mensual(p){
-  if(p.pagoCon && !p.credito) return 0;   // va incluido en la tarjeta con que se paga
-  let m = num(p.monto);
-  m = {M2:m/2, M3:m/3, M12:m/12, D15:m*2, D7:m*4.33, U:0}[p.frec] ?? m;
-  if(esMulti(p) && num(p.monto) > 0) m = m * miParteMonto(p) / num(p.monto); else if(p.compartido) m = p.miFijo ? m * miParteMonto(p) / Math.max(1, num(p.monto)) : m * (p.miParte||50) / 100;
-  return m;
+  const m = miMonto(p);
+  if(p.frec === 'U') return 0;
+  if(p.frec === 'D15') return m * 2;
+  if(p.frec === 'D7') return m * 4.33;
+  return m / mesesPer(p.frec);
 }
 function tipo(p){
   if(p.credito || p.cat==='tarjeta') return 'Tarjetas';
@@ -1243,28 +1276,72 @@ function renglonesPago(p){
   if(p.periodo && !p.pagado && esServicio(p.cat || adivinarCat(p.nombre))) h += r(SIMB.reloj, 'Periodo ' + perTexto(p.periodo));
   return h;
 }
+function botonAnillo(p, tam){
+  const recibido = p.creadoPor && p.nubeId;
+  const etiqueta = recibido ? 'Ver detalle' : p.pagado ? 'Marcar como pendiente' : 'Marcar como pagado';
+  return `<span class="anilloBtn" role="button" tabindex="0" aria-label="${etiqueta}: ${esc(p.nombre)}" data-act="${recibido ? 'detalle' : 'anilloPagar'}" data-id="${p.id}">${anillo(p,tam)}</span>`;
+}
+document.addEventListener('keydown', ev => {
+  if(ev.key !== 'Enter' && ev.key !== ' ') return;
+  const b = ev.target.closest('[role="button"][data-act]');
+  if(b){ ev.preventDefault(); if(!ev.repeat) b.click(); }
+});
 function tarjetaPago(p, incl){
   const monto = dinero(p.compartido ? Math.round(miParteMonto(p)*100)/100 : num(p.monto));
   return `<button class="pago tp est-${estado(p)}" data-act="detalle" data-id="${p.id}">
     ${icono(p)}
     <div class="peso" style="min-width:0"><div class="nom">${esc(p.nombre)}</div><div class="renglones gris">${renglonesPago(p)}</div></div>
-    <div class="der">${p.monto ? (incl && p.pagoCon && !p.credito ? `<span class="incl" role="button" data-act="verIncl" data-m="${monto}">Incluido</span>` : `<span class="b">${monto}</span>`) : ''}<span class="anilloBtn" role="button" tabindex="0" aria-label="${p.pagado ? 'Marcar como pendiente' : 'Marcar como pagado'}" data-act="anilloPagar" data-id="${p.id}">${anillo(p, 33)}</span></div></button>`;
+    <div class="der">${p.monto ? (incl && p.pagoCon && !p.credito ? `<span class="incl" role="button" tabindex="0" data-act="verIncl" data-m="${monto}">Incluido</span>` : `<span class="b">${monto}</span>`) : ''}${botonAnillo(p,33)}</div></button>`;
 }
 /* marcar como pagado (o pendiente) desde la lista o la cápsula: mismo cambio de estado */
+function registrarEstado(p, pagado){
+  p.pagado = pagado;
+  p.pagadoDia = pagado ? iso(hoy()) : '';
+  p.hist = (p.hist || []).filter(r => r.v !== p.vence);
+  if(pagado) p.hist.push({f:p.pagadoDia, v:p.vence, m:p.monto, per:p.periodo||''});
+}
 function alternarPagado(p){
   limpiarAvisos(p);
-  if(!p.pagado){ p.pagado = true; (p.hist = p.hist||[]).push({f:iso(hoy()), v:p.vence, m:p.monto, per:p.periodo||''}); aviso('✓ Marcado como pagado');
-    (D.historial = D.historial || []).push({t:Date.now(), tx:'✅ Pagaste ' + p.nombre + (p.monto ? ' · ' + dinero(num(p.monto)) : '') + ' — marcado como pagado el ' + new Date().toLocaleString('es-MX', {day:'numeric', month:'long', year:'numeric', hour:'numeric', minute:'2-digit'}) + (p.periodo ? ' · periodo ' + perTexto(p.periodo) : ''), leido:true}); }
-  else { p.pagado = false; if(p.hist && p.hist.length && p.hist[p.hist.length-1].v === p.vence) p.hist.pop(); aviso('Marcado como pendiente'); }
+  if(!p.pagado){ registrarEstado(p, true); aviso('✓ Marcado como pagado');
+    (D.historial = D.historial || []).push({t:Date.now(), pagoId:p.id, vencimiento:p.vence, tx:'✅ Pagaste ' + p.nombre + (p.monto ? ' · ' + dinero(num(p.monto)) : '') + ' — marcado como pagado el ' + new Date().toLocaleString('es-MX', {day:'numeric', month:'long', year:'numeric', hour:'numeric', minute:'2-digit'}) + (p.periodo ? ' · periodo ' + perTexto(p.periodo) : ''), leido:true}); }
+  else { registrarEstado(p, false); aviso('Marcado como pendiente'); }
 }
 /* ítems 9 y 10 (ronda 13.4.15): en la lista, SOLO el anillo marca como pagado; el
    resto de la tarjeta abre el detalle. La animación es en su sitio (el anillo hace
    pop y la tarjeta se encoge un poco) y solo después se repinta, sin brinquito. */
-function marcarPagadoSuave(p, elAnillo){
+const pagosEnCurso = new Set();
+function cambiarPago(p, boton, detalleAbierto){
+  if(!p || pagosEnCurso.has(p.id)) return;
+  pagosEnCurso.add(p.id);
+  vibrar([20]);
+  const anterior = {pagado:p.pagado, pagadoDia:p.pagadoDia, hist:p.hist};
+  const historial = D.historial;
+  alternarPagado(p);
+  if(!guardar()){
+    Object.assign(p, anterior); D.historial = historial;
+    pagosEnCurso.delete(p.id);
+    return;
+  }
+  const duracion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320;
+  if(detalleAbierto){
+    boton.disabled = true;
+    boton.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}], {duration:duracion, easing:CURVA});
+  } else if(boton.dataset.act === 'anilloPagar') animarAnillo(boton, duracion);
+  setTimeout(() => {
+    pagosEnCurso.delete(p.id);
+    if(!D.pagos.includes(p)) return;
+    if(detalleAbierto && boton.isConnected && boton.closest('.hoja.ver')){
+      pintar(); detalle(p.id, true);
+    } else if(!document.querySelector('#capa .hoja.ver')){
+      if(tab === 0 && !filtroIni && p.pagado) actualizarPagoEnSitio(p); else pintar();
+    } else pintar();
+  }, duracion);
+}
+function animarAnillo(elAnillo, duracion){
   const card = elAnillo.closest('.pago');
-  elAnillo.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}], {duration:320, easing:'cubic-bezier(.3,1.6,.5,1)'});
-  if(card) card.animate([{transform:'scale(1)'},{transform:'scale(.985)'},{transform:'scale(1)'}], {duration:320, easing:'cubic-bezier(.3,0,.15,1)'});
-  setTimeout(() => { alternarPagado(p); guardar(); actualizarPagoEnSitio(p); }, 320);   /* a los 320 ms, cuando la animación ya terminó: antes se repintaba a los 300 ms y la tarjeta saltaba a 1.0 a mitad de animación */
+  elAnillo.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}], {duration:duracion, easing:'cubic-bezier(.3,1.6,.5,1)'});
+  if(card) card.animate([{transform:'scale(1)'},{transform:'scale(.985)'},{transform:'scale(1)'}], {duration:duracion, easing:'cubic-bezier(.3,0,.15,1)'});
+
 }
 /* ítem 2 (ronda 13.4.16): tras marcar pagado, la tarjeta se actualiza EN SU SITIO, sin
    pintar(). Antes pintar() rehacía toda la página y el scroll se restauraba a ciegas; y
@@ -1275,7 +1352,7 @@ function marcarPagadoSuave(p, elAnillo){
 function actualizarPagoEnSitio(p){
   document.querySelectorAll(`.pago.tp[data-id="${p.id}"]`).forEach(card => {
     const h0 = card.offsetHeight;
-    const tmp = document.createElement('div'); tmp.innerHTML = tarjetaPago(p);
+    const tmp = document.createElement('div'); tmp.innerHTML = tarjetaPago(p, !!card.querySelector('.incl'));
     const nuevo = tmp.firstElementChild;
     card.replaceWith(nuevo);
     const h1 = nuevo.offsetHeight;
@@ -1287,6 +1364,7 @@ function actualizarPagoEnSitio(p){
   /* la cápsula de Próximos de ese pago sale sin repintar: se encoge y se desvanece */
   document.querySelectorAll(`.prox .pc[data-id="${p.id}"]`).forEach(pc => {
     const w = pc.offsetWidth;
+    pc.style.pointerEvents = 'none'; pc.style.flexBasis = 'auto'; pc.style.minWidth = '0';
     pc.style.overflow = 'hidden'; pc.style.width = w + 'px';
     const a = pc.animate([{width:w + 'px', opacity:1},{width:'0px', opacity:0}], {duration:260, easing:'cubic-bezier(.3,0,.15,1)', fill:'forwards'});
     a.onfinish = () => pc.remove();
@@ -1412,7 +1490,7 @@ function animarBalance(){
   document.querySelectorAll('.contar').forEach(el => { const v = +el.dataset.v, t0 = performance.now();
     const paso = t => { const k = Math.min(1, (t - t0 - 200) / 900); const e = k <= 0 ? 0 : 1 - Math.pow(1 - k, 3); el.textContent = dinero(Math.round(v * e)); if(k < 1) requestAnimationFrame(paso); };
     requestAnimationFrame(paso); });
-  const lt = document.querySelector('.balT.late'); if(lt){ enfocarBal = false; setTimeout(() => { if(navigator.vibrate) navigator.vibrate(25); }, 420); }
+  const lt = document.querySelector('.balT.late'); if(lt){ enfocarBal = false; setTimeout(() => { vibrar(25); }, 420); }
 }
 
 /* 13.6.1: la tarjeta principal se anima al llegar a Inicio: el monto cuenta hacia arriba y los íconos aparecen con rebote */
@@ -1627,7 +1705,7 @@ function carPintar(animar, saliente){
 let _carTimer = null;
 function carTimer(){
   if(_carTimer){ clearInterval(_carTimer); _carTimer = null; }
-  if(tab !== 0) return;
+  if(tab !== 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   _carTimer = setInterval(() => { const lista = carLista(); if(lista.length < 2) return; const tr = document.getElementById('carTrack'); if(!tr) return; const ant = window._carIdx || 0; window._carIdx = (ant + 1) % lista.length; vibrar([10]); carPintar(true, ant); }, 6000);
 }
 /* ítems 6 y 7 (ronda 13.4.15) + 13.4.16, ítem 3: el deslizamiento responde en toda la superficie de
@@ -1771,9 +1849,10 @@ function inicio(){
     ${carruselHtml(delMes, pag, tot)}`;
   if(!D.pagos.length) return h + `<div class="vacio"><p>Agrega tu primer pago con el botón +.</p><button class="btn lleno" data-act="nuevo">Agregar pago</button></div>`;
   h += `<div class="sec"><h2>Próximos</h2><button class="pildora" data-act="tab" data-n="1">Ver todos ›</button></div><div class="prox">`;
+  if(!prox.length) h += '<p class="gris">No tienes pagos pendientes 🎉</p>';
   prox.forEach(p => { const dd = dias(p.vence);
-    h += `<div class="pc" data-act="capsula" data-id="${p.id}"><div class="fila"><button class="pcIco" data-act="detalle" data-id="${p.id}" aria-label="Ver detalle de ${esc(sinPrefijo(p.nombre))}">${icono(p)}</button><div class="peso" style="min-width:0"><div class="b" style="white-space:nowrap">${p.monto ? dinero(p.compartido ? Math.round(miParteMonto(p)*100)/100 : num(p.monto)) : ''}</div><div class="gris chico" style="white-space:nowrap">${dd < 0 ? 'Vencido hace ' + (-dd) + (dd === -1 ? ' día' : ' días') : dd === 0 ? 'Vence hoy' : dd === 1 ? 'En 1 día' : 'En ' + dd + ' días'}</div></div></div>
-      <div class="fila" style="margin-top:12px;align-items:center"><div class="b peso" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sinPrefijo(p.nombre))}</div>${anillo(p,30)}</div>
+    h += `<div class="pc" data-act="detalle" data-id="${p.id}"><div class="fila"><button class="pcIco" data-act="detalle" data-id="${p.id}" aria-label="Ver detalle de ${esc(sinPrefijo(p.nombre))}">${icono(p)}</button><div class="peso" style="min-width:0"><div class="b" style="white-space:nowrap">${p.monto ? dinero(p.compartido ? Math.round(miParteMonto(p)*100)/100 : num(p.monto)) : ''}</div><div class="gris chico" style="white-space:nowrap">${dd < 0 ? 'Vencido hace ' + (-dd) + (dd === -1 ? ' día' : ' días') : dd === 0 ? 'Vence hoy' : dd === 1 ? 'En 1 día' : 'En ' + dd + ' días'}</div></div></div>
+      <div class="fila" style="margin-top:12px;align-items:center"><div class="b peso" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sinPrefijo(p.nombre))}</div>${botonAnillo(p,30)}</div>
       <div class="fila" style="align-items:center"><div class="gris chico peso">Vence ${corto(p.vence)}</div><span class="gris" style="font-size:18px;padding-right:6px">›</span></div></div>`; });
   const lt = ordenados().filter(p => !(esMsi(p) && p.pagoCon) && (filtroPagos === 1 ? !p.compartido : filtroPagos === 2 ? p.compartido : true));
   const listaHtml = listaRegistro();
@@ -1882,8 +1961,8 @@ function reporteQ(filtro){
   if(varia) t += '\n⏳ Aún sin corte: el monto puede variar.';
   return t.trim();
 }
-/* el reporte como imagen: tarjetas con la apariencia actual (html2canvas desde cdnjs) */
-function cargarH2C(){ return window.html2canvas ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+/* el reporte como imagen: tarjetas con la apariencia actual (html2canvas desde jsDelivr) */
+function cargarH2C(){ return window.html2canvas ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
 function imagenReporte(filtro){
   const [a, b] = quincenaActual(), sigA = new Date(b.getTime() + DIA), sigB = finQ(sigA);
   const ok = p => { const comp = !!(p.compartido || p.creadoPor); return filtro === 1 ? !comp : filtro === 2 ? comp : true; };
@@ -1893,7 +1972,7 @@ function imagenReporte(filtro){
   box.style.cssText = 'position:fixed;left:-10000px;top:0;width:390px;padding:22px 16px 16px;background:' + fondo;
   box.innerHTML = `<div style="font-size:24px;font-weight:800">Reporte quincenal</div><div class="gris chico" style="margin:4px 0 14px">${['Todos los pagos','Solo pagos propios','Solo pagos compartidos'][filtro]} · Mis Pagos</div>${blq('Quincena actual', a, b)}${blq('Siguiente', sigA, sigB)}<div class="gris chico" style="text-align:center">Hecho con Mis Pagos · ${hoy().toLocaleDateString('es-MX', {day:'numeric', month:'short', year:'numeric'})}</div>`;
   document.body.appendChild(box);
-  return cargarH2C().then(() => html2canvas(box, {backgroundColor:fondo, scale:2})).then(cv => new Promise(r => cv.toBlob(r, 'image/png')))
+  return cargarH2C().then(() => window.html2canvas(box, {backgroundColor:fondo, scale:2})).then(cv => new Promise(r => cv.toBlob(r, 'image/png')))
     .then(bl => { box.remove(); return bl ? new File([bl], 'reporte-quincenal.png', {type:'image/png'}) : null; }).catch(() => { box.remove(); return null; });
 }
 /* ---- control de pagos de un pago compartido (quién te ha pagado su parte; lo que no pagó se suma al siguiente) ---- */
@@ -1922,7 +2001,7 @@ function nombreSug(f){   /* al escribir o elegir un servicio del catálogo: tipo
   const sv = servicioDe(f.nombre.value), d = sv && catalogo()[sv]; if(!d) return;
   if(f.cat.value !== d.cat){ f.cat.value = d.cat; frecUpd(f); perUpd(f); }
   extUpd(f); }
-function planSel(sel){ const f = sel.form, pr = precioDe(servicioDe(f.nombre.value), sel.value); if(pr > 0 && !num(f.monto.value || 0)){ f.monto.value = pr; if(navigator.vibrate) navigator.vibrate(12); f.monto.animate([{background:'rgba(34,166,104,.25)'},{background:'transparent'}], {duration:800}); } }
+function planSel(sel){ const f = sel.form, pr = precioDe(servicioDe(f.nombre.value), sel.value); if(pr > 0 && !num(f.monto.value || 0)){ f.monto.value = pr; vibrar(12); f.monto.animate([{background:'rgba(34,166,104,.25)'},{background:'transparent'}], {duration:800}); } }
 async function revisarPrecios(){
   try { if(Date.now() - (D.preciosRev || 0) > 12 * 3600000 || !D.preciosOf || (D.preciosOf.version || 1) < 2){ const r = await fetch('precios.json?t=' + Date.now(), {cache:'no-store'}); if(r.ok){ D.preciosOf = await r.json(); D.preciosRev = Date.now(); } }
     D.precioAv = D.precioAv || {}; let hay = false;
@@ -1966,7 +2045,7 @@ function ctlPersonas(p){ const c = p.ctl || {}; if(p.grupo && p.grupo.length) re
   const q = nombreVisible(p.conQuien || '').trim(); return [q || 'La otra persona']; }   /* la persona con la que compartes; con Editar agregas más */
 function ctlPeriodos(p){ const c = p.ctl || {}, desde = c.desde || p.vence, r = []; let v = p.vence;
   const ex = c.excluir || [];
-  for(let k = 0; k < 48 && v >= desde; k++){ if(!ex.includes(v)) r.push(v); if(p.frec === 'U') break; v = String(p.frec).startsWith('D') ? iso(new Date(fecha(v).getTime() - +p.frec.slice(1) * DIA)) : sumarMes(v, -(+p.frec.slice(1)), p.ancla); }
+  for(let k = 0; k < 48 && v >= desde; k++){ if(!ex.includes(v)) r.push(v); if(p.frec === 'U') break; v = String(p.frec).startsWith('D') ? moverDias(v, -p.frec.slice(1)) : sumarMes(v, -(+p.frec.slice(1)), p.ancla); }
   return r.length ? r : [p.vence]; }
 
 /* 13.7: palomita del Control de pagos: si esa persona usa Mis Pagos, a ella también le aparece pagado */
@@ -2036,7 +2115,7 @@ function personaHtml(p, x){
 }
 function ctlPersonaPintar(p, x){ const hj = document.querySelector('#capa .hoja'); if(hj){ const y = hj.scrollTop; hj.innerHTML = '<div class="asa"></div>' + personaHtml(p, x); hj.scrollTop = y; } }
 function ctlFecha(el){ const p = D.pagos.find(z => z.id === +el.dataset.id), x = el.dataset.pe; if(!p || !el.value) return;
-  p.ctl.pagos = p.ctl.pagos || {}; p.ctl.pagos[x] = p.ctl.pagos[x] || {}; p.ctl.pagos[x][el.dataset.v] = el.value; guardar(); confirmarParteGrupo(p, x, el.dataset.v); if(navigator.vibrate) navigator.vibrate(15); ctlPersonaPintar(p, x); }
+  p.ctl.pagos = p.ctl.pagos || {}; p.ctl.pagos[x] = p.ctl.pagos[x] || {}; p.ctl.pagos[x][el.dataset.v] = el.value; guardar(); confirmarParteGrupo(p, x, el.dataset.v); vibrar(15); ctlPersonaPintar(p, x); }
 function ctlPintar(p){ const hj = document.querySelector('#capa .hoja'); if(hj){ const y = hj.scrollTop; hj.innerHTML = '<div class="asa"></div>' + controlHtml(p); hj.scrollTop = y; hj.querySelectorAll('.pastel').forEach(e => e.classList.add('ver')); } }
 /* ---- ítem 9: filtro de Quincenas por persona (Opción A v5) ---- */
 let fqAbierto = false, fqModo = 0, fqPersona = '', fqMenu = false, fqDir = 0, fqDirMenu = false;   /* fqDir: 0 todos, 1 me compartió (creado por la otra persona), 2 compartiste (creado por mí) */
@@ -2169,7 +2248,7 @@ function tocarPastel(ev){
   for(let i = 0; i < claves.length; i++){ const v = window._sumCat[i]; if(!v) continue; acu += v/tot*360; if(a <= acu){ filtrarCat(claves[i]); break; } }
 }
 function filtrarCat(k){
-  window._cat = k; if(navigator.vibrate) navigator.vibrate(15);
+  window._cat = k; vibrar(15);
   const L = document.getElementById('listaH'); if(L){ L.innerHTML = listaHist(); }
   const ch = document.getElementById('chipCat'); if(ch) ch.innerHTML = chipCatHtml();
   const ancla = document.getElementById('anclaH'); if(ancla) window.scrollTo({top: ancla.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth'});
@@ -2244,7 +2323,7 @@ function ajustes(){
     <button data-act="nombre" style="display:block;margin:6px auto 0;font-size:24px;font-weight:800">${esc(D.nombre || 'Tu nombre')}</button>
     <div class="gris" style="text-align:center;margin:4px 0">${correo ? esc(correo) : 'Sin cuenta'} · ${D.pagos.length} ${D.pagos.length === 1 ? 'pago' : 'pagos'}</div>
     ${acordeon('datos', 'Información personal', ICONO_AJ.pers, D.ingreso > 0 ? dinero(Math.round(D.ingreso)) + ' al mes' : 'Agregar', filasHtml([['Nombre', esc(D.nombre || 'Agregar'), 'nombre'], ['Correo', correo ? esc(correo) : 'Sin cuenta', 'cuenta'], ['Teléfono', esc(D.miTel || 'Agregar'), 'tel'], ['Días de pago', ({15:'Día 15 y fin de mes', 14:'Día 14 y fin de mes', 10:'Día 10 y día 25'})[D.quincena||15] || ('Día ' + D.quincena + ' y fin de mes'), 'quincena'], ['Ingreso', D.ingreso > 0 ? dinero(Math.round(D.ingreso)) + ' al mes' : 'Agregar', 'presupuesto']]))}
-    ${acordeon('avisos', 'Pagos y avisos', ICONO_AJ.bell, D.avisos ? 'Activados' : 'Activar', filasHtml([['Avisos de pagos en este teléfono', D.avisos ? 'Activados' : 'Activar', 'avisos'], ['Recordar a quien compartes', D.autoRec === false ? 'No' : 'Sí', 'autoRecAj']]))}
+    ${acordeon('avisos', 'Pagos y avisos', ICONO_AJ.bell, D.avisos ? 'Activados' : 'Activar', filasHtml([['Avisos de pagos en este teléfono', D.avisos ? 'Activados' : 'Activar', 'activarAvisos'], ['Recordar a quien compartes', D.autoRec === false ? 'No' : 'Sí', 'autoRecAj']]))}
     ${acordeon('cuenta', 'Cuenta y seguridad', ICONO_AJ.esc, personas().length + ' personas', filasHtml([['Cuenta y pagos compartidos', correo ? (D.nube.verif ? 'Conectada' : 'Sin verificar') : 'Sin cuenta', 'cuenta'], ['Invitaciones enviadas', resumenInv(), 'invEnviadas'], ['Personas con las que pagas', personas().length + ' personas', 'personas'], ['Acceso con contraseña', D.bloqueo && D.bloqueo.hash ? (D.bloqueo.cred ? 'Face ID y contraseña' : 'Contraseña') : 'Apagado', 'bloqueo'], ['Bloqueo automático', ({0:'De inmediato',1:'1 min',5:'5 min',10:'10 min'})[D.bloqueoMin != null ? D.bloqueoMin : 10], 'bloqueoMin']]))}
     ${acordeon('apariencia', 'Apariencia y diseño', ICONO_AJ.apa, nombreTema(document.documentElement.dataset.tema), `<div style="padding-bottom:4px">${[temas.slice(0,3), temas.slice(3)].map((fila,f) => `<div class="seg" style="margin:${f ? '8px' : '0'} 0 0">${fila.map(([k,n]) => `<button class="${D.tema===k?'sel':''}" data-act="tema" data-n="${k}">${n}</button>`).join('')}</div>`).join('')}<p class="gris chico" style="margin-bottom:12px">Auto cambia entre Claro y Oscuro según tu teléfono. Glass blanco es blanco con toques de color. Glass oscuro es cristal ahumado siempre.</p>
       ${(() => { const f = (n, extra, act) => `<button class="dato" style="width:100%;padding:14px 0;border-top:1px solid var(--line)" data-act="${act}"><span style="text-align:left;flex:1">${n}</span><span class="gris" style="max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${extra} ›</span></button>`;
@@ -2312,7 +2391,11 @@ function abrirHoja(html){
   setTimeout(guiaHojaWeb, 1100);   /* 13.5.1: tutorial de la novedad del detalle compartido */
   ponerPesos(capa);
 }
+let volverAOcultar = () => {};
+window.addEventListener('pagehide', () => volverAOcultar());
+document.addEventListener('visibilitychange', () => { if(document.hidden) volverAOcultar(); });
 function cerrarHoja(){
+  volverAOcultar();
   const capa = document.getElementById('capa'); const h = capa.querySelector('.hoja'); if(!h) return;
   h.classList.remove('ver'); capa.querySelector('.velo').classList.remove('ver');
   document.documentElement.classList.remove('conHoja');
@@ -2323,7 +2406,7 @@ function detalle(id, enSitio){
   const d = dias(p.vence);
   let h = `<div class="pago est-${estado(p)}" style="display:block"><div class="fila">${icono(p)}<div class="peso"><div class="nom">${esc(p.nombre)}</div><div class="gris chico">${p.monto ? dinero(num(p.monto)) + ' · ' : ''}${FRECS[p.frec]}</div></div>${anillo(p,44)}</div>
     ${p.creadoPor ? `<div class="gris chico b" style="margin-top:10px">☁ Creado por ${esc(p.creadoPor)}</div>` : ''}
-    <div class="b" style="margin:14px 0">Vence ${corto(p.vence)} · ${p.pagado ? 'pagado ✓' : d < 0 ? 'venció hace ' + (-d) + ' días' : d === 0 ? 'vence hoy' : d === 1 ? 'vence mañana' : 'faltan ' + d + ' días'}</div>
+    <div class="b" style="margin:14px 0">Vencimiento: ${corto(p.vence)} · ${p.pagado ? 'pagado ✓' : d === -1 ? 'venció ayer' : d < 0 ? 'venció hace ' + (-d) + ' días' : d === 0 ? 'vence hoy' : d === 1 ? 'vence mañana' : 'faltan ' + d + ' días'}</div>
     ${(() => { const nb = notificarHtml(p); if(nb !== null) return nb; return p.creadoPor && p.pagado ? `<button class="btn borde" disabled>Pagado <span class="verde">✓</span></button>` : `<button class="btn borde" data-act="pagar" data-id="${p.id}">${p.pagado ? 'Pagado <span class="verde">✓</span>' : 'Confirmar pago'}</button>`; })()}</div>`;
   { const pide = (D.partePide || {})[p.nubeId];   // creaste el pago y la otra persona dice que ya te pagó su parte
     if(!p.creadoPor && p.nubeId && pide && pide.v === p.vence){ const ok = (D.parteOk || {})[p.nubeId] === p.vence;
@@ -2349,23 +2432,29 @@ function detalle(id, enSitio){
         + `<button class="btn borde" style="margin-top:10px" data-act="compartirTxt" data-m="${esc(m)}">Por otra app (mensajes, correo…)</button>`;
     }
     if(p.compartido){
-      const mi2 = miParteMonto(p), otra2 = num(p.monto) - mi2, quien2 = p.conQuien || 'La otra persona';
-      const per2 = personas().find(x => x.nombre.toLowerCase() === quien2.toLowerCase());
-      const msg2 = `Hola, el pago de ${sinPrefijo(p.nombre)} vence el ${corto(p.vence)}. Te toca ${dinero(Math.round(otra2))}.`;
-      const tel2 = per2 && per2.tel ? per2.tel.replace(/\D/g,'') : ''; const telI2 = tel2.length === 10 ? '52' + tel2 : tel2;
-      sol += `<div class="gris chico b" style="margin:${sol ? '18px' : '4px'} 0 8px">Recordatorio</div>`
-        + (p.nubeId && D.nube && D.nube.verif ? `<button class="btn lleno" data-act="recordar" data-id="${p.id}" data-m="${esc(msg2)}">Enviar recordatorio por Mis Pagos</button>` : '')
-        + (!p.creadoPor && D.nube && D.nube.verif ? `<button class="btn borde" style="margin-top:10px" data-act="enviarAct" data-id="${p.id}">Enviar actualización a ${esc(nombreVisible(p.conQuien))} por Mis Pagos</button>` : '')
-        + `<a class="btn borde" style="margin-top:10px;text-decoration:none" href="https://wa.me/${telI2}?text=${encodeURIComponent(msg2)}" target="_blank" rel="noopener">Enviar recordatorio por WhatsApp</a>`;
+      const destinatarios = esMulti(p) ? p.grupo : [{n:p.conQuien || 'La otra persona', nid:p.nubeId}];
+      destinatarios.forEach((g,i) => {
+        const parte = esMulti(p) ? parteMiembro(p,i) : num(p.monto) - miParteMonto(p);
+        const per = personas().find(x => x.nombre.toLowerCase() === g.n.toLowerCase());
+        const tel = ((per && per.tel) || '').replace(/\D/g,'');
+        const msg = `Hola, el pago de ${sinPrefijo(p.nombre)} vence el ${corto(p.vence)}.` + (num(p.monto) ? ` Te toca ${dinero(parte)}.` : '');
+        sol += `<div class="gris chico b" style="margin:${sol ? '18px' : '4px'} 0 8px">Recordatorio para ${esc(nombreVisible(g.n))}</div>`
+          + (g.nid && D.nube && D.nube.verif ? `<button class="btn lleno" data-act="recordar" data-id="${p.id}" data-n="${i}" data-m="${esc(msg)}">Enviar por Mis Pagos</button>` : '')
+          + `<a class="btn borde" style="margin-top:10px;text-decoration:none" href="https://wa.me/${tel.length === 10 ? '52'+tel : tel}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`;
+      });
+      if(!p.creadoPor && D.nube && D.nube.verif) sol += `<button class="btn borde" style="margin-top:10px" data-act="enviarAct" data-id="${p.id}">Enviar actualización por Mis Pagos</button>`;
     }
     if(sol) h += `<h2>Solicitudes y recordatorios</h2><div class="caja">${sol}</div>`;
   }
   if(p.compartido){
-    const mi = miParteMonto(p), otra = num(p.monto) - mi, quien = p.conQuien || 'La otra persona';
-    const per = personas().find(x => x.nombre.toLowerCase() === quien.toLowerCase());
-    const msg = `Hola, el pago de ${sinPrefijo(p.nombre)} vence el ${corto(p.vence)}. Te toca ${dinero(Math.round(otra))}.`;
-    const tel = per && per.tel ? per.tel.replace(/\D/g,'') : ''; const telI = tel.length === 10 ? '52' + tel : tel;
-    h += `<h2>¿Quién paga?</h2><div class="caja"><div class="dato"><span>Tú · ${p.miParte||50} %</span><b>${dinero(Math.round(mi))}</b></div><div class="dato"><span>${esc(nombreVisible(quien))} · ${100-(p.miParte||50)} %</span><b>${dinero(Math.round(otra))}</b></div>${!p.creadoPor ? `<button class="btn borde" style="margin-top:10px" data-act="control" data-id="${p.id}">Control de pagos</button>` : ''}</div>`;
+    const total = num(p.monto), mi = miParteMonto(p);
+    const pct = total ? mi / total * 100 : (p.miParte ?? 50);
+    const fila = (nombre, porcentaje, monto) => `<div class="dato"><span>${esc(nombre)} · ${Math.round(porcentaje*10)/10} %</span><b>${dinero(monto)}</b></div>`;
+    h += '<h2>Desglose de pagos</h2><div class="caja">' + fila('Tú', pct, mi);
+    h += esMulti(p) ? p.grupo.map((g,i) => fila(nombreVisible(g.n), pctMiembro(p,i), parteMiembro(p,i))).join('')
+      : fila(nombreVisible(p.conQuien || 'La otra persona'), 100-pct, total-mi);
+    if(!p.creadoPor) h += `<button class="btn borde" style="margin-top:10px" data-act="control" data-id="${p.id}">Control de pagos</button>`;
+    h += '</div>';
   }
   if((p.hist||[]).length){
     h += `<h2>Historial</h2><div class="caja">` + p.hist.slice().reverse().slice(0, 12).map(r => { const t = Math.round((fecha(r.f) - fecha(r.v))/DIA); return `<div class="dato"><span>${corto(r.f)} · ${t <= 0 ? 'a tiempo' : t + (t === 1 ? ' día tarde' : ' días tarde')}</span><b>${r.m ? dinero(num(r.m)) : ''}</b></div>`; }).join('') + `</div>`;
@@ -2375,31 +2464,69 @@ function detalle(id, enSitio){
   if(enSitio){ const hj = document.querySelector('#capa .hoja'); if(hj){ hj.innerHTML = '<div class="asa"></div>' + h; return; } }   /* ítem 9: actualizar la hoja en su sitio, sin volver a deslizarla desde abajo */
   abrirHoja(h);
 }
+// Una sola lectura y escritura por edición. Si falla la lectura no sustituir datos por cadenas vacías.
+function destinosTarjeta(nombres){
+  const para = new Set();
+  for(const nombre of nombres){
+    const n = nombre.trim().toLowerCase();
+    if(!n) continue;
+    const contacto = personas().find(z => z.nombre.toLowerCase() === n);
+    const mail = (contacto?.mail || (n.includes('@') ? n : (D.correoDe || {})[n]) || '').trim().toLowerCase();
+    if(!mail.includes('@') || mail === D.nube?.correo) return null;
+    para.add(mail);
+  }
+  return para.size ? Array.from(para) : null;
+}
+async function guardarDatosEditor(x, f, permiso=null){
+  const vis = datosVis(f.cat, !!f.compartido);
+  const o = await Boveda.leer(x.id);
+  const entrada = f.cuenta.trim() || f.referencia.trim() || f.titular.trim() !== (x.titularVis || '') ||
+    f.numTarjeta.trim() || f.expira.trim() || f.cvv.trim();
+  if(o._error){
+    if(entrada || x.tieneDatos) throw Error('No se pudieron leer los datos para pagar. Se conservaron los anteriores.');
+    return;
+  }
+  const d = {
+    cuenta: vis.cta ? f.cuenta.trim() || o.cuenta || '' : '',
+    referencia: vis.ref ? f.referencia.trim() || o.referencia || '' : '',
+    titular: vis.tit ? f.titular.trim() : '',
+    numTarjeta: vis.tj ? f.numTarjeta.replace(/\D/g,'') || o.numTarjeta || '' : '',
+    expira: vis.tj ? f.expira.trim() || o.expira || '' : '',
+    cvv: vis.tj ? f.cvv.replace(/\D/g,'') || o.cvv || '' : '',
+    permiso: permiso || ''
+  };
+  if(Object.keys(d).every(k => d[k] === (o[k] || ''))) return;
+  await Boveda.guardar(x.id, d);
+  x.cuentaUlt = ocultar(d.cuenta); x.refUlt = ocultar(d.referencia);
+  x.titularVis = d.titular; x.tarjetaUlt = ocultar(d.numTarjeta);
+  x.tarjetaAutorizada = !!permiso;
+  x.tieneDatos = Object.values(d).some(Boolean); x.e2eCambio = Date.now();
+}
 function editor(id){
-  const p = id ? D.pagos.find(x => x.id === id) : {nombre:'', monto:'', vence:iso(hoy()), frec:'M1', cat:window._catNuevo || '', credito:esCredito(window._catNuevo), tipoCred:tipoCredDe(window._catNuevo), compartido:false, miParte:50, pagoCon:(window._catNuevo === 'msi' && window._msiTj) || 0, vence:(window._catNuevo === 'msi' && window._msiTj && (D.pagos.find(z => z.id === window._msiTj) || {}).vence) || iso(hoy())};
+  const p = id ? D.pagos.find(x => x.id === id) : {nombre:'', monto:'', frec:'M1', cat:window._catNuevo || '', credito:esCredito(window._catNuevo), tipoCred:tipoCredDe(window._catNuevo), compartido:false, miParte:50, pagoCon:(window._catNuevo === 'msi' && window._msiTj) || 0, vence:(window._catNuevo === 'msi' && window._msiTj && (D.pagos.find(z => z.id === window._msiTj) || {}).vence) || iso(hoy())};
   let catEd = p.credito ? catDeCredito(p.tipoCred) : (p.cat || adivinarCat(p.nombre || '') || 'otro'); if(!p.credito && esCredito(catEd)) catEd = 'otro'; window._catNuevo = '';
   const op = (o, v) => Object.entries(o).map(([k,n]) => `<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('');
   const cats = {tarjeta:'Tarjeta / banco', renta:'Renta / vivienda', streaming:'Streaming', internet:'Internet', luz:'Luz, agua o gas', telefono:'Teléfono', tienda:'Tienda', grupo:'Tanda o grupo', otro:'Otro'};
   const per = personas().map(x => `<option value="${esc(x.nombre)}">`).join('');
   abrirHoja(`<h1>${id ? 'Editar pago' : 'Nuevo pago'}</h1><form id="ed" data-id="${id || ''}">
     <label>Nombre</label><input name="nombre" required value="${esc(p.nombre)}" placeholder="${ejemploNombre(catEd)}" list="dlServ" autocomplete="off" oninput="nombreSug(this.form)"><datalist id="dlServ">${dlServHtml(catEd)}</datalist>
-    <div class="dos"><div><label>Monto</label><input name="monto" inputmode="decimal" value="${esc(p.monto)}" placeholder="$0"></div><div><label>${id ? 'Calendarizado' : 'Calendarizar'}</label><input type="date" name="vence" value="${p.vence}"></div></div>
+    <div class="dos"><div><label>Monto</label><input name="monto" inputmode="decimal" value="${esc(p.monto)}" placeholder="$0"></div><div><label>Fecha de pago</label><input type="date" name="vence" value="${p.vence}"></div></div>
     <label class="tipoInfo" onclick="infoTipo(this.form.cat.value)">Tipo de pago <span aria-label="Qué es este tipo">ⓘ</span></label><select name="cat" onchange="frecUpd(this.form); perUpd(this.form); extUpd(this.form)">${[...new Set(Object.values(GRUPO_CAT))].map(g => `<optgroup label="${g}">${Object.entries(CATS).filter(([k]) => GRUPO_CAT[k] === g).map(([k, v]) => `<option value="${k}" ${k === catEd ? 'selected' : ''}>${v[0]}  ${v[1]}</option>`).join('')}</optgroup>`).join('')}</select>
     <label>Se repite</label><select name="frec" onchange="perUpd(this.form)">${frecsDe(catEd).map(k => `<option value="${k}" ${k === (frecsDe(catEd).includes(p.frec) ? p.frec : 'M1') ? 'selected' : ''}>${FRECS[k].charAt(0).toUpperCase() + FRECS[k].slice(1)}</option>`).join('')}</select><div id="extCampos">${extHtml(catEd, p.ext || {}, p.nombre)}</div>
     <div id="perBox">${perHtml(p, frecsDe(catEd).includes(p.frec) ? p.frec : 'M1', catEd)}</div>
     <div class="dos soloCredito" style="${esCredito(catEd) ? '' : 'display:none'}"><div><label>Día de corte</label><input name="diaCorte" inputmode="numeric" value="${p.diaCorte||''}"></div><div><label>Pago mínimo</label><input name="minimo" inputmode="decimal" value="${esc(p.minimo||'')}"></div></div>
     ${(() => { const tj = D.pagos.filter(q => q.credito && q.id !== p.id); if(!tj.length) return '';
-      return `<label>Método de pago</label><select name="pagoCon"><option value="0">Efectivo, débito o transferencia</option>${tj.map(q => `<option value="${q.id}" ${p.pagoCon === q.id ? 'selected' : ''}>Tarjeta de crédito: ${esc(sinPrefijo(q.nombre))}${q.creadoPor ? ' (de ' + esc(q.creadoPor) + ')' : ''}</option>`).join('')}</select><p class="gris chico" style="margin:4px 4px 0">Si lo pagas con una tarjeta de crédito, no se suma aparte en tus totales: ya va dentro del pago de esa tarjeta.</p>`; })()}
-    <label id="datosTit">Datos para pagar</label><input name="numServicio" value="${esc(p.numServicio||'')}" placeholder="Número de servicio"><div id="tjBox"><input name="numTarjeta" inputmode="numeric" value="" placeholder="${p.tarjetaUlt ? 'Tarjeta: ' + esc(p.tarjetaUlt) + ' (escribe para cambiar)' : 'Número de tarjeta (16 dígitos)'}">
-    <div class="dos" style="margin-top:8px;grid-template-columns:1.6fr 1fr"><input name="expira" maxlength="5" inputmode="numeric" value="" placeholder="${p.tarjetaUlt ? 'Vencimiento: ••/••' : 'Vencimiento MM/AA'}" oninput="const d=this.value.replace(/[^0-9]/g,'').slice(0,4); const sube=(this._a||0) < this.value.length; this.value = d.length > 2 ? d.slice(0,2)+'/'+d.slice(2) : (d.length===2 && sube ? d+'/' : d); this._a=this.value.length"><input name="cvv" type="password" inputmode="numeric" maxlength="4" value="" placeholder="${p.tarjetaUlt ? 'CVV: •••' : 'CVV'}"></div></div>
-    <input name="cuenta" id="edCuenta" style="margin-top:8px" value="" placeholder="${p.tieneDatos ? 'Cuenta: ' + esc(p.cuentaUlt||'') + ' (escribe para cambiar)' : 'Número de cuenta o CLABE'}"><input name="referencia" style="margin-top:8px" value="" placeholder="${p.tieneDatos && p.refUlt ? 'Referencia: ' + esc(p.refUlt) : 'Referencia'}"><input name="titular" style="margin-top:8px" value="${esc(p.titularVis||'')}" placeholder="Titular">
-    <label class="compTog"><input type="checkbox" name="compartido" onchange="datosUpd(this.form); compTog(this)" ${p.compartido?'checked':''}><span style="flex:1"><b>Gasto compartido</b><span class="gris chico" style="display:block">Divídelo con otra persona</span></span></label>
+      return `<div id="metodoPago"><label>Método de pago</label><select name="pagoCon"><option value="0">Efectivo, débito o transferencia</option>${tj.map(q => `<option value="${q.id}" ${p.pagoCon === q.id ? 'selected' : ''}>Tarjeta de crédito: ${esc(sinPrefijo(q.nombre))}${q.creadoPor ? ' (de ' + esc(q.creadoPor) + ')' : ''}</option>`).join('')}</select><p class="gris chico" style="margin:4px 4px 0">Si lo pagas con una tarjeta de crédito, no se suma aparte en tus totales: ya va dentro del pago de esa tarjeta.</p></div>`; })()}
+    <label id="datosTit">Datos para pagar</label><input name="numServicio" value="${esc(p.numServicio||'')}" placeholder="Número de servicio"><div id="tjBox"><input autocomplete="off" autocorrect="off" spellcheck="false" name="numTarjeta" type="password" inputmode="numeric" value="" placeholder="${p.tarjetaUlt ? 'Tarjeta: ' + esc(p.tarjetaUlt) + ' (escribe para cambiar)' : 'Número de tarjeta (16 dígitos)'}">
+    <div class="dos" style="margin-top:8px;grid-template-columns:1.6fr 1fr"><input autocomplete="off" autocorrect="off" spellcheck="false" name="expira" maxlength="5" inputmode="numeric" value="" placeholder="${p.tarjetaUlt ? 'Vencimiento: ••/••' : 'Vencimiento MM/AA'}" oninput="const d=this.value.replace(/[^0-9]/g,'').slice(0,4); const sube=(this._a||0) < this.value.length; this.value = d.length > 2 ? d.slice(0,2)+'/'+d.slice(2) : (d.length===2 && sube ? d+'/' : d); this._a=this.value.length"><input autocomplete="off" autocorrect="off" spellcheck="false" name="cvv" type="password" inputmode="numeric" maxlength="4" value="" placeholder="${p.tarjetaUlt ? 'CVV: •••' : 'CVV'}"></div></div>
+    <input autocomplete="off" autocorrect="off" spellcheck="false" name="cuenta" id="edCuenta" style="margin-top:8px" value="" placeholder="${p.tieneDatos ? 'Cuenta: ' + esc(p.cuentaUlt||'') + ' (escribe para cambiar)' : 'Número de cuenta o CLABE'}"><input autocomplete="off" autocorrect="off" spellcheck="false" name="referencia" style="margin-top:8px" value="" placeholder="${p.tieneDatos && p.refUlt ? 'Referencia: ' + esc(p.refUlt) : 'Referencia'}"><input name="titular" style="margin-top:8px" value="${esc(p.titularVis||'')}" placeholder="Titular">
+    <label class="compTog"><input type="checkbox" name="compartido" onchange="datosUpd(this.form); compTog(this)" ${p.compartido?'checked':''}><span style="flex:1"><b>Gasto compartido</b><span class="gris chico" style="display:block">Divídelo con una o más personas</span></span></label>
     <div id="compBox" class="${p.compartido ? '' : 'plegado'}">   <!-- 13.6: solo se despliega al activar Gasto compartido -->
     <div id="gente"></div>   <!-- 13.7: varias personas -->
     <div class="fila" style="gap:8px;margin-top:8px"><input name="conQuien" type="text" value="" placeholder="Nombre, correo o número" autocomplete="off" style="flex:1;min-width:0" oninput="sugPersona(this)" onblur="setTimeout(() => sugPersona(this, true), 150)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); genteAgregar(this.form); }"><button type="button" class="btn borde" style="width:auto;padding:12px 16px" onclick="genteAgregar(this.form)">＋ Agregar</button></div><div id="sugPer"></div>
     <select name="modoGrupo" style="margin-top:10px" onchange="genteModo(this.value)"><option value="igual">Partes iguales</option><option value="pct">Ajustar por porcentaje (%)</option><option value="monto">Ajustar por montos exactos ($)</option></select>
     <p class="gris chico" id="genteRes" style="margin:6px 4px 0"></p>
-    ${p.creadoPor ? '' : `<p class="gris chico" style="margin:8px 4px 0">La otra persona verá tu cuenta o CLABE y el titular para depositarte su parte. Los datos de tus tarjetas nunca se comparten.</p>`}
+    ${p.creadoPor ? '' : `<label id="permisoTj" class="compTog"><input type="checkbox" name="enviarTarjeta" ${p.tarjetaAutorizada ? 'checked' : ''}><span>Compartir también los datos de la tarjeta</span></label><p class="gris chico" id="avisoDatos" style="margin:8px 4px 0"></p>`}
     </div>
     <button class="btn lleno" style="margin-top:20px" type="submit">Guardar</button>
     ${id ? `<div class="dos" style="margin-top:10px"><button class="btn borde" type="button" style="color:var(--r-roj)" data-act="borrar" data-id="${id}">Eliminar</button><button class="btn borde" type="button" data-act="cerrar">Cancelar</button></div>` : `<button class="btn borde" type="button" style="margin-top:10px" data-act="cerrar">Cancelar</button>`}
@@ -2408,16 +2535,41 @@ function editor(id){
   { const fm = document.querySelector('#capa form'); if(fm) msiForm(fm); }   /* 13.8.1 */
   if(window._tutoPend){ const tc = window._tutoPend; window._tutoPend = ''; setTimeout(() => tutorialEditor(tc), 650); }   /* 13.9 */
   datosUpd(document.getElementById('ed'));
-  document.getElementById('ed').onsubmit = (ev) => {
+  document.getElementById('ed').onsubmit = async (ev) => {
     ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
-    if(!f.vence){ f.vence = iso(hoy()); if(!f.pagado) aviso('Lo calendaricé para hoy; cambia el día cuando quieras'); }   /* sin elegir día: queda para hoy */
+    if(!f.vence){ f.vence = iso(hoy()); aviso('Se asignó la fecha de hoy. Puedes cambiarla después.'); }   /* sin elegir día: queda para hoy */
     const x = id ? D.pagos.find(z => z.id === id) : {id: Date.now(), pagado:false, hist:[]};
+    if(!x){ aviso('Este pago ya no está disponible'); return; }
     const antesMov = {nombre:x.nombre, monto:x.monto, vence:x.vence, compartido:!!x.compartido, conQuien:x.conQuien || '', frec:x.frec, miParte:x.miParte, miFijo:x.miFijo || ''};
-    if(f.compartido && !(id && x.creadoPor) && !x.nubeId && (f.conQuien||'').trim() !== (x.conQuien||'')){
-      const q = (f.conQuien || '').trim(), per = personas().find(z => z.nombre.toLowerCase() === q.toLowerCase());
-      const ok = (q.includes('@') && q.includes('.')) || q.replace(/\D/g,'').length >= 10 || (per && (per.mail || (per.tel || '').replace(/\D/g,'').length >= 10));
-      if(!ok){ alert('Escribe el correo o el número (10 dígitos) de la persona'); return; }
+    if(!f.nombre.trim()){ alert('Escribe el nombre del pago'); ev.target.nombre.focus(); return; }
+    if(esCredito(f.cat) && f.diaCorte && !/^(0?[1-9]|[12][0-9]|3[01])$/.test(f.diaCorte)){
+      alert('Escribe un día de corte del 1 al 31'); ev.target.diaCorte.focus(); return;
     }
+    let permiso = null;
+    if(f.compartido && !x.creadoPor){
+      if(!window._gente.length && !f.conQuien.trim()){ alert('Agrega al menos una persona'); return; }
+      const suma = window._gente.reduce((s,g) => s + num(g.v), 0);
+      if(window._gMod === 'pct' && suma > 100.000001){ alert('Los porcentajes superan el 100 %'); return; }
+      if(window._gMod === 'monto' && suma > num(f.monto) + 0.000001){ alert('Las partes superan el monto total'); return; }
+      if(esCredito(f.cat) && f.enviarTarjeta && (x.tieneDatos || x.tarjetaUlt || f.numTarjeta || f.expira || f.cvv)){
+        if(!D.nube?.verif || !D.nube.correo){ alert('Verifica tu cuenta o desactiva el envío de la tarjeta.'); return; }
+        const para = destinosTarjeta([...window._gente.map(g=>g.n), f.conQuien]);
+        if(!para){ alert('Agrega el correo de cada persona o desactiva el envío de la tarjeta.'); return; }
+        if(!confirm('Se enviarán cifrados el número, el vencimiento y el CVV. Estas personas podrán verlos y copiarlos:\n' + para.join('\n') + '\n¿Autorizar el envío?')) return;
+        const de = D.nube.correo;
+        if(!await Bloq.autorizar('Autorizar envío') || de !== D.nube?.correo || !ev.target.isConnected) return;
+        permiso = {de, para};
+      }
+    }
+    const form = ev.target;
+    if(form.inert) return;
+    form.inert = true;
+    vibrar([12]);
+    try{ await guardarDatosEditor(x, f, permiso); }
+    catch(e){ alert('No se pudieron guardar los datos para pagar. Revisa el almacenamiento del navegador e inténtalo de nuevo.'); return; }
+    finally{ form.inert = false; }
+    const antesGuardar = {historial:(D.historial || []).slice(), borrarDocs:D.borrarDocs, personas:(D.personas || []).slice()};
+    const pagoPrevio = id ? JSON.parse(JSON.stringify(x)) : null;
     if(id && x.creadoPor){
       const cam = {}; if(f.nombre.trim() !== x.nombre) cam.nombre = f.nombre.trim(); if(f.monto.trim() !== x.monto) cam.monto = f.monto.trim(); if(f.vence !== x.vence) cam.vence = f.vence;
       if(Object.keys(cam).length){ enviarSolicitud(x, cam).then(() => aviso('Solicitud enviada a ' + x.creadoPor)).catch(e => alert(e.message)); }
@@ -2434,17 +2586,9 @@ function editor(id){
     x.pagoCon = x.credito ? 0 : (+f.pagoCon || 0);
     x.diaCorte = parseInt(f.diaCorte)||0; x.minimo = f.minimo.trim(); x.compartirDatos = !!f.compartido && !x.creadoPor;
     const vis = datosVis(x.cat, !!f.compartido); if(!vis.srv) x.numServicio = '';
-    if(!vis.cta || !vis.ref || !vis.tit || !vis.tj) Boveda.leer(x.id).then(o => { const d = {cuenta:vis.cta ? o.cuenta : '', referencia:vis.ref ? o.referencia : '', titular:vis.tit ? o.titular : '', numTarjeta:vis.tj ? o.numTarjeta || '' : '', expira:vis.tj ? o.expira || '' : '', cvv:vis.tj ? o.cvv || '' : ''};
-      if(d.cuenta === o.cuenta && d.referencia === o.referencia && d.titular === o.titular && d.numTarjeta === (o.numTarjeta||'')) return;
-      return Boveda.guardar(x.id, d).then(() => { x.cuentaUlt = ocultar(d.cuenta); x.refUlt = ocultar(d.referencia); x.titularVis = d.titular; x.tarjetaUlt = ocultar(d.numTarjeta); x.tieneDatos = !!(d.cuenta || d.referencia || d.titular || d.numTarjeta); guardar(); }); }).catch(() => {});
-    { if(!vis.cta) f.cuenta = ''; if(!vis.ref) f.referencia = ''; if(!vis.tit) f.titular = x.titularVis || ''; if(!vis.tj){ f.numTarjeta = ''; f.expira = ''; f.cvv = ''; }
-      const nuevoD = {cuenta:f.cuenta.trim(), referencia:f.referencia.trim(), titular:f.titular.trim(), numTarjeta:(f.numTarjeta||'').replace(/\D/g,''), expira:(f.expira||'').trim(), cvv:(f.cvv||'').replace(/\D/g,'')};
-      if(nuevoD.cuenta || nuevoD.referencia || nuevoD.numTarjeta || nuevoD.expira || nuevoD.cvv || nuevoD.titular !== (x.titularVis||'')){
-        Boveda.leer(x.id).then(o => { const d = {cuenta:vis.cta ? nuevoD.cuenta || o.cuenta : '', referencia:vis.ref ? nuevoD.referencia || o.referencia : '', titular:vis.tit ? nuevoD.titular : '', numTarjeta:vis.tj ? nuevoD.numTarjeta || o.numTarjeta || '' : '', expira:vis.tj ? nuevoD.expira || o.expira || '' : '', cvv:vis.tj ? nuevoD.cvv || o.cvv || '' : ''};
-          return Boveda.guardar(x.id, d).then(() => { x.cuentaUlt = ocultar(d.cuenta); x.refUlt = ocultar(d.referencia); x.titularVis = d.titular; x.tarjetaUlt = ocultar(d.numTarjeta); x.tieneDatos = !!(d.cuenta || d.referencia || d.titular || d.numTarjeta); x.e2eCambio = Date.now(); guardar(); pintar(); }); }); } }
     if(x.cat === 'msi'){ const tj0 = x.pagoCon && D.pagos.find(z => z.id === x.pagoCon); msiAnclar(x, !!(tj0 && x.vence !== tj0.vence)); }   /* 13.8 */
     x.compartido = !!f.compartido;
-    if(!x.creadoPor) genteGuardar(x, f.elements ? f : document.querySelector('#capa form'));   /* 13.7: varias personas */
+    if(!x.creadoPor) genteGuardar(x, form);   /* 13.7: varias personas */
     if(!x.ancla) x.ancla = fecha(x.vence).getDate();
     try { const con = x.compartido && x.conQuien ? nombreVisible(x.conQuien) : '';
       if(!id) movimiento((con ? '➕ Compartiste ' + sinPrefijo(x.nombre) + ' con ' + con : '➕ Agregaste ' + sinPrefijo(x.nombre)) + (x.monto ? ' — ' + (con ? 'total ' + dinero(num(x.monto)) + ' · tu parte ' + dinero(Math.round(miMonto(x)*100)/100) : dinero(num(x.monto))) : '') + ' · vence el ' + corto(x.vence));
@@ -2456,9 +2600,17 @@ function editor(id){
     if(id && (x.credito || x.variable) && (window._actMonto === x.id || antesMov.monto !== x.monto)) x.montoAct = {m: x.monto, f: iso(hoy()), h: horaCorta(), corte: corteActual(x)};
     window._actMonto = null;
     if(!id) D.pagos.push(x);
-    if(x.conQuien && !personas().some(z => z.nombre.toLowerCase() === x.conQuien.toLowerCase())) D.personas.push({nombre:x.conQuien, tel:'', mail:''});
-    guardar(); cerrarHoja(); pintar(); aviso('✓ Guardado');
+    if(x.compartido && x.conQuien && !personas().some(z => z.nombre.toLowerCase() === x.conQuien.toLowerCase())) (D.personas ||= []).push({nombre:x.conQuien, tel:'', mail:''});
+    if(!guardar()){
+      if(!id) D.pagos = D.pagos.filter(p => p !== x);
+      else D.pagos = D.pagos.map(p => p === x ? pagoPrevio : p);
+      Object.assign(D, antesGuardar);
+      alert('No se pudo guardar el pago. Libera espacio en el navegador y vuelve a intentar.');
+      return;
+    }
+    cerrarHoja(); pintar(); aviso('✓ Guardado');
     if(x.compartido && !x.creadoPor) setTimeout(() => { detalle(x.id); setTimeout(() => guiarActualizar(x), 450); }, 340);   // vuelve al detalle para enviar la actualización
+    if(!x.compartido && D.borrarDocs?.length && D.nube?.verif) sincronizar().catch(() => {});
     if(x.compartido && !x.creadoPor && D.nube && D.nube.verif) sincronizar().then(pintar).catch(() => {}).finally(() => setTimeout(() => ofrecerInvitar(x.id), 1600));   /* 13.7.1 */
   };
 }
@@ -2505,16 +2657,26 @@ function errNube(m){
 async function pedir(metodo, url, cuerpo, token){
   const r = await fetch(url, {method:metodo, headers:Object.assign({'Content-Type':'application/json'}, token ? {Authorization:'Bearer ' + token} : {}), body: cuerpo ? JSON.stringify(cuerpo) : undefined});
   const t = await r.text(); let j = {}; try{ j = t ? JSON.parse(t) : {}; }catch(e){}
+  if(metodo === 'DELETE' && r.status === 404) return {};
   if(!r.ok) throw new Error(errNube((j.error && j.error.message) || (Array.isArray(j) && j[0] && j[0].error && j[0].error.message) || t));
   return j;
 }
-function sesion(r){ D.nube = Object.assign(D.nube||{}, {token:r.idToken||r.id_token, refresh:r.refreshToken||r.refresh_token, uid:r.localId||r.user_id, vence:Date.now() + 50*60000}); guardar(); }
+function sesion(r, previa=null){
+  const token=r.idToken||r.id_token, refresh=r.refreshToken||r.refresh_token, uid=r.localId||r.user_id;
+  if(!token || !refresh || !uid) throw Error('Sesión incompleta. Vuelve a iniciar sesión.');
+  if(previa && (previa !== D.nube || uid !== previa.uid)) throw Error('Cambió la sesión.');
+  D.nube = Object.assign(previa || {}, {token, refresh, uid, vence:Date.now() + 50*60000});
+  guardar();
+}
 async function token(){
   if(!D.nube || !D.nube.refresh) throw new Error('Inicia sesión primero.');
-  if(Date.now() > D.nube.vence){
+  const previa = D.nube, refresh = previa.refresh;
+  if(Date.now() > previa.vence){
     const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FB.key, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(D.nube.refresh)});
     if(!r.ok) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
-    sesion(await r.json());
+    const datos = await r.json();
+    if(previa !== D.nube) throw Error('Cambió la sesión.');
+    if(refresh === previa.refresh) sesion(datos, previa);
   }
   return D.nube.token;
 }
@@ -2523,11 +2685,14 @@ async function token(){
 async function telHash(t10){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mispagos|tel|' + t10)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function nombreEquipoWeb(){ const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone (web)' : /iPad/.test(u) ? 'iPad (web)' : /Android/.test(u) ? 'Android (web)' : /Mac/.test(u) ? 'Mac (web)' : /Windows/.test(u) ? 'Windows (web)' : 'Navegador'; }
 async function registrarSesion(){
+  delete D.perfilPublicado;
   try{ D.equipoId = D.equipoId || Math.random().toString(16).slice(2) + Date.now().toString(16); const t = Date.now(); D.sesionDesde = t; D.sesionVista = t; guardar();
     await pedir('PATCH', DOCS + '/avisos/' + D.nube.uid + '?updateMask.fieldPaths=ultSesion', {fields:{ultSesion:{mapValue:{fields:{t:iv(t), d:sv(nombreEquipoWeb()), id:sv(D.equipoId)}}}}}, await token()); }catch(e){}
 }
 async function revisarSesiones(){
+  const previa = D.nube;
   try{ const r = await pedir('GET', DOCS + '/avisos/' + D.nube.uid, null, await token()); const f = r.fields || {};
+    if(previa !== D.nube) return false;
     const min = +((f.sesionMin || {}).integerValue || 0); if(!D.sesionDesde){ D.sesionDesde = Date.now(); guardar(); }
     if(min > D.sesionDesde){ delete D.nube; guardar(); avisoNube('🔒 Se cerró tu sesión: pediste cerrarla en tus otros dispositivos. Tus pagos siguen aquí.'); return false; }
     const us = f.ultSesion && f.ultSesion.mapValue && f.ultSesion.mapValue.fields;
@@ -2538,7 +2703,7 @@ async function revisarSesiones(){
 }
 async function cerrarOtrasSesiones(){ const t = Date.now(); await pedir('PATCH', DOCS + '/avisos/' + D.nube.uid + '?updateMask.fieldPaths=sesionMin', {fields:{sesionMin:iv(t)}}, await token()); D.sesionDesde = t + 1; guardar(); return {titulo:'Listo', texto:'Las demás sesiones se cerrarán al conectarse.'}; }
 async function eliminarCuenta(clave){
-  const yo = D.nube.correo; sesion(await pedir('POST', AUTHU + 'signInWithPassword?key=' + FB.key, {email:yo, password:clave, returnSecureToken:true})); D.nube.correo = yo;
+  const yo = D.nube.correo, previa = D.nube; sesion(await pedir('POST', AUTHU + 'signInWithPassword?key=' + FB.key, {email:yo, password:clave, returnSecureToken:true}), previa); D.nube.correo = yo;
   const uid = D.nube.uid, tk = await token(); let b = 0, s0 = 0;
   D.pagos.forEach(p => { if(p.creadoPor || !p.compartido) return; const sc = (window._sinCuenta || {})[p.id];
     if(sc && sc.length) p.nubeFalla = `${sc.join(', ')} ${sc.length === 1 ? 'aún no usa' : 'aún no usan'} Mis Pagos con una cuenta verificada: ${sc.length === 1 ? 'su parte se divide' : 'sus partes se dividen'} solo en tu app. Si ya instaló la app, falta que cree su cuenta y verifique su correo. Toca para invitar.`;
@@ -2554,13 +2719,55 @@ async function eliminarCuenta(clave){
 }
 async function llaveRespaldo(clave, sal){ const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2', salt:sal, iterations:120000, hash:'SHA-256'}, k, {name:'AES-GCM', length:256}, false, ['encrypt', 'decrypt']); }
-const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), deB64 = s0 => Uint8Array.from(atob(s0), c => c.charCodeAt(0));
+function b64(u){
+  const datos = new Uint8Array(u); let texto = '';
+  for(let i=0; i<datos.length; i+=32768) texto += String.fromCharCode(...datos.subarray(i,i+32768));
+  return btoa(texto);
+}
+const deB64 = s0 => Uint8Array.from(atob(s0), c => c.charCodeAt(0));
 async function cifrarRespaldo(txt, clave){ const sal = crypto.getRandomValues(new Uint8Array(16)), ivv = crypto.getRandomValues(new Uint8Array(12));
   const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv:ivv}, await llaveRespaldo(clave, sal), new TextEncoder().encode(txt));
   return JSON.stringify({app:'mispagos-cifrado', v:1, sal:b64(sal), iv:b64(ivv), datos:b64(ct)}); }
 async function descifrarRespaldo(env, clave){ const o = JSON.parse(env);
   try{ const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:deB64(o.iv)}, await llaveRespaldo(clave, deB64(o.sal)), deB64(o.datos)); return new TextDecoder().decode(pt); }catch(e){ throw new Error('La contraseña no es correcta.'); } }
-function datosRespaldo(){ const c = JSON.parse(JSON.stringify(D)); ['nube','bloqueo','perfilPublicado','equipoId','sesionDesde','sesionVista'].forEach(k => delete c[k]); return JSON.stringify(c, null, 1); }   /* tu sesión y tu contraseña de entrada nunca van en el archivo */
+// La cuenta, el bloqueo, los permisos y las operaciones pendientes pertenecen a este dispositivo.
+const ajusteLocal = k => k.startsWith('bloqueo') || ['nube','perfilPublicado','equipoId','sesionDesde','sesionVista','avisos','respaldoNube','borrarDocs'].includes(k);
+function datosRespaldo(){
+  const copia = Object.fromEntries(Object.entries(D).filter(([k]) => !ajusteLocal(k)));
+  copia.pagos = (D.pagos || []).map(p => {
+    const x = {...p};
+    for(const k of ['cuenta','referencia','numTarjeta','expira','cvv','permiso','tarjetaAutorizada','nubeFirma']) delete x[k];
+    if(Array.isArray(x.grupo)) x.grupo = x.grupo.map(m => { const copia = {...m}; delete copia.nfi; return copia; });
+    return x;
+  });
+  return JSON.stringify(copia);
+}
+function recuperarDatos(txt){
+  const d = JSON.parse(txt), ids = new Set();
+  if(!d || !Array.isArray(d.pagos) || (d.personas != null && !Array.isArray(d.personas)))
+    throw Error('El respaldo no es compatible con la web de Mis Pagos.');
+  for(const p of d.pagos){
+    if(!p || !Number.isSafeInteger(p.id) || p.id <= 0 || ids.has(p.id) ||
+       typeof p.nombre !== 'string' || !p.nombre.trim() || typeof p.vence !== 'string' ||
+       !/^\d{4}-\d{2}-\d{2}$/.test(p.vence) || iso(fecha(p.vence)) !== p.vence ||
+       !Object.prototype.hasOwnProperty.call(FRECS,p.frec) ||
+       ['hist','grupo','rec'].some(k => p[k] != null && !Array.isArray(p[k])))
+      throw Error('El respaldo contiene un pago incompleto, repetido o con fecha inválida.');
+    for(const k of ['numTarjeta','expira','cvv','permiso','tarjetaAutorizada','nubeFirma']) delete p[k];
+    for(const m of p.grupo || []) if(m) delete m.nfi;
+    ids.add(p.id);
+  }
+  for(const k of Object.keys(d)) if(ajusteLocal(k)) delete d[k];
+  for(const k of Object.keys(D)) if(ajusteLocal(k)) d[k] = D[k];
+  if(!confirm('Se reemplazarán tus pagos y ajustes con los del respaldo (' + d.pagos.length + ' pagos). Para compartir los datos de tarjeta tendrás que volver a autorizar el envío. ¿Continuar?')) return false;
+  const anterior = D;
+  D = d;
+  try{
+    aplicarTema();
+    if(!guardar()) throw Error('No hay espacio para guardar el respaldo.');
+  }catch(e){ D = anterior; aplicarTema(); throw e; }
+  return true;
+}
 async function crearCuenta(correo, clave){
   sesion(await pedir('POST', AUTHU + 'signUp?key=' + FB.key, {email:correo.trim(), password:clave, returnSecureToken:true}));
   D.nube.correo = correo.trim().toLowerCase(); D.nube.verif = false; guardar();
@@ -2573,7 +2780,9 @@ async function entrar(correo, clave){
   registrarSesion();
 }
 async function revisarVerif(){
+  const previa = D.nube;
   const r = await pedir('POST', AUTHU + 'lookup?key=' + FB.key, {idToken: await token()});
+  if(previa !== D.nube) throw Error('Cambió la sesión.');
   const v = !!r.users[0].emailVerified, antes = D.nube.verif; D.nube.verif = v;
   if(v && !antes) D.nube.vence = 0;      // renovar el token para que incluya el correo verificado
   guardar(); return v;
@@ -2581,7 +2790,16 @@ async function revisarVerif(){
 const sv = v => ({stringValue: v == null ? '' : String(v)}), iv = v => ({integerValue: String(v)});
 const gs = (f,k) => (f[k] && f[k].stringValue) || '', gi = (f,k,d) => f[k] && f[k].integerValue != null ? +f[k].integerValue : d;
 /* 13.7: sube un pago compartido con una persona (R guarda su documento: el pago mismo o un integrante del grupo) */
+function datosCompartidos(p, o, yo, otro){
+  const d = {c:o.cuenta||'', r:o.referencia||'', t:o.titular||'', s:p.numServicio||''};
+  if(p.compartido && !p.creadoPor && (p.credito || esCredito(p.cat)) && yo && otro &&
+     p.tarjetaAutorizada === true && o.permiso?.de === yo && Array.isArray(o.permiso.para) && o.permiso.para.includes(otro)){
+    d.n = o.numTarjeta||''; d.e = o.expira||''; d.v = o.cvv||'';
+  }
+  return d;
+}
 async function subirCompartido(p, q, R, ov, yo, uid){
+    const cuentaActual = D.nube;
     if(p.creadoPor || !p.compartido || !q) return 0;
     const per = personas().find(z => z.nombre.toLowerCase() === q.toLowerCase());
     let otro = per && per.mail ? per.mail.trim().toLowerCase() : '';
@@ -2591,35 +2809,72 @@ async function subirCompartido(p, q, R, ov, yo, uid){
     if(!otro) otro = ((D.correoDe || {})[q.trim().toLowerCase()] || '');   /* 13.5.4: su correo, por los pagos que ya comparten */
     if(!otro.includes('@')){ (window._sinCuenta = window._sinCuenta || {})[p.id] = ((window._sinCuenta || {})[p.id] || []).concat(nombreVisible(q)); return 0; }   /* 13.8.1: aún no usa Mis Pagos */
     if(otro === yo){ p.nubeFalla = 'No puedes compartir un pago contigo mismo.'; return 0; }
-    const firma = [p.pagado ? 'P' : '', p.nombre, p.monto, p.vence, p.frec, p.miParte, p.miFijo||'', q, otro, ov ? ov.parteCreador + '/' + ov.fijoCreador : '', p.credito ? p.tipoCred || 'tarjeta' : '', p.diaCorte || 0, p.minimo || '', (p.cuentaUlt||'') + (p.refUlt||'') + (p.titularVis||'') + (p.numServicio||'') + (p.tarjetaUlt||'') + (p.e2eCambio||'') + 'd3', p._faltaPub ? Date.now() : ''].join('|');
+    const firma = [p.pagado ? 'P' : '', p.nombre, p.monto, p.vence, p.frec, p.miParte, p.miFijo||'', q, otro, ov ? ov.parteCreador + '/' + ov.fijoCreador : '', p.credito ? p.tipoCred || 'tarjeta' : '', p.diaCorte || 0, p.minimo || '', (p.cuentaUlt||'') + (p.refUlt||'') + (p.titularVis||'') + (p.numServicio||'') + (p.tarjetaUlt||'') + (p.e2eCambio||'') + 'd4', ''].join('|') + (D.autoRec === false ? '|sinAvisos' : '');
     if(R.nubeId && firma === R.nubeFirma) return 0;
     /* datos para pagar (cifrados solo para la otra persona). Si no se pueden leer aquí o falta su llave, NO se mandan:
        la nube conserva lo que ya tenía y a la otra persona no se le borran. */
-    const datosV = await (async () => { const o = await Boveda.leer(p.id), tj = p.credito || esCredito(p.cat);
+    const datosV = await (async () => { const o = await Boveda.leer(p.id);
       if(o._error) return null;
-      if(!(o.cuenta || o.referencia || o.titular || p.numServicio || (tj && o.numTarjeta))) return '';
-      const pubO = await pubDeCorreo(otro); if(!pubO){ p._faltaPub = true; return null; }
-      const dj = {c:o.cuenta||'', r:o.referencia||'', t:o.titular||'', s:p.numServicio||''}; if(tj){ dj.n = o.numTarjeta||''; dj.e = o.expira||''; dj.v = o.cvv||''; }
+      const dj = datosCompartidos(p, o, yo, otro);
+      if(!Object.values(dj).some(Boolean)) return '';
+      const pubO = await pubDeCorreo(otro); if(!pubO) return null;
       return Boveda.e2eCifrar(pubO, JSON.stringify(dj)); })();
-    const fields = {autoRec:{booleanValue: D.autoRec !== false}, nombre:sv(p.nombre), monto:sv(p.monto), vence:sv(p.vence), pagadoV:sv(p.pagado ? p.vence : ''), frec:sv(p.frec), cat:sv(p.cat), parteCreador:iv(p.miParte||50), fijoCreador:sv(p.miFijo||''),
+    const fields = {autoRec:{booleanValue: D.autoRec !== false}, nombre:sv(p.nombre), monto:sv(p.monto), vence:sv(p.vence), pagadoV:sv(p.pagado ? p.vence : ''), frec:sv(p.frec), cat:sv(p.cat), parteCreador:iv(p.miParte ?? 50), fijoCreador:sv(p.miFijo||''),
       credito:sv(p.credito ? p.tipoCred || 'tarjeta' : ''), diaCorte:iv(p.diaCorte || 0), minimo:sv(p.minimo || ''),
       creadoPor:sv(uid), creadorNombre:sv(D.nombre || yo), creadorCorreo:sv(yo), otroNombre:sv(q), otroCorreo:sv(otro),
       participantes:{arrayValue:{values:[sv(yo), sv(otro)]}}, actualizado:iv(Date.now())};
+    const tk = await token();
+    if(cuentaActual !== D.nube || D.nube?.uid !== uid || D.nube?.correo !== yo || !D.pagos.includes(p)) throw Error('Cambió la sesión o el pago.');
     if(datosV !== null) fields.datos = sv(datosV);
     if(ov){ fields.parteCreador = iv(ov.parteCreador); fields.fijoCreador = sv(ov.fijoCreador); }
-    if(!R.nubeId){ fields.estado = sv('pendiente'); fields.solicitud = sv(''); const r = await pedir('POST', DOCS + '/compartidos', {fields}, await token()); R.nubeId = r.name.split('/').pop(); R.nubeEstado = 'pendiente'; }
-    else await pedir('PATCH', DOCS + '/compartidos/' + R.nubeId + '?' + Object.keys(fields).map(k => 'updateMask.fieldPaths=' + k).join('&'), {fields}, await token());
-    R.nubeFirma = firma; delete p.nubeFalla; return 1;
+    if(!R.nubeId){ fields.estado = sv('pendiente'); fields.solicitud = sv(''); const r = await pedir('POST', DOCS + '/compartidos', {fields}, tk); R.nubeId = r.name.split('/').pop(); R.nubeEstado = 'pendiente'; }
+    else await pedir('PATCH', DOCS + '/compartidos/' + R.nubeId + '?' + Object.keys(fields).map(k => 'updateMask.fieldPaths=' + k).join('&'), {fields}, tk);
+    R.nubeFirma = datosV === null ? '' : firma;
+    if(datosV === null) p.nubeFalla = 'Los datos para pagar siguen pendientes de envío.';
+    else delete p.nubeFalla;
+    return 1;
 }
-async function sincronizar(){
+function respuestaCompartidosCompleta(res){
+  return Array.isArray(res) && res.length > 0 && res.every(x => {
+    if(!x || x.error || x.skippedResults > 0) return false;
+    if(!('document' in Object(x))) return res.length === 1 && /^[0-9]{4}-[0-9]{2}-[0-9]{2}T.+Z$/.test(x.readTime);
+    return !!(x.document && /.+\/compartidos\/[^/]+$/.test(x.document.name) && x.document.fields && gs(x.document.fields,'creadoPor'));
+  });
+}
+let colaSincronizacion = Promise.resolve();
+function sincronizar(){
+  const origen = D, cuenta = D.nube;
+  const proxima = colaSincronizacion.then(() => {
+    if(origen !== D || cuenta !== D.nube) throw Error('Cambió la sesión.');
+    return sincronizarUnaVez();
+  });
+  colaSincronizacion = proxima.catch(() => {});
+  return proxima;
+}
+async function sincronizarUnaVez(){
+  const origen = D, cuenta = D.nube;
+  const vigente = () => { if(origen !== D || cuenta !== D.nube) throw Error('Cambió la sesión.'); };
   if(!D.nube || !D.nube.refresh) throw new Error('Inicia sesión primero.');
   if(!D.nube.verif && !(await revisarVerif())) throw new Error('Primero verifica tu correo con el enlace que te enviamos.');
+  vigente();
   if(!(await revisarSesiones())) return 'Se cerró la sesión';   /* 13.6.2 */
+  vigente();
   const yo = D.nube.correo, uid = D.nube.uid; let sub = 0, nue = 0, cam = 0, qui = 0;
   await publicarPerfil();
+  vigente();
   for(const p of D.pagos){ const q = (p.conQuien || '').trim(); if(q.includes('@') && !(D.nomCorreo || {})[q.toLowerCase()]) await nombreDeCorreo(q); }
   window._sinCuenta = {};
-  for(const nid of (D.borrarDocs || []).splice(0)){ try{ await pedir('DELETE', DOCS + '/compartidos/' + nid, null, await token()); }catch(e){ if(!/NOT_FOUND|404/.test(e.message || '')) (D.borrarDocs = D.borrarDocs || []).push(nid); } }   /* 13.7 */
+  // Conservar cada baja hasta que el servidor la confirme, incluso si se guarda o se cierra la app.
+  vigente();
+  for(const nid of new Set(D.borrarDocs || [])){
+    vigente();
+    try{ await pedir('DELETE', DOCS + '/compartidos/' + encodeURIComponent(nid), null, await token()); }
+    catch(e){ continue; } // pedir ya acepta un 404 como baja completada.
+    vigente();
+    D.borrarDocs = D.borrarDocs.filter(id => id !== nid);
+    guardar();
+  }
+  vigente();
   for(const p of D.pagos){ try {   /* 13.5.0: si un pago falla al subir, los demás y las invitaciones siguen */
     if(p.creadoPor || !p.compartido || !p.conQuien){ delete p.nubeFalla; continue; }
     if(esMulti(p)){   /* 13.7: cada persona del grupo con su propio pago compartido y su parte */
@@ -2629,11 +2884,15 @@ async function sincronizar(){
       continue;
     }
     sub += await subirCompartido(p, p.conQuien, p, null, yo, uid);
-  } catch(e){ console.warn('sincronizar: subir', e); p.nubeFalla = 'No se pudo enviar; se vuelve a intentar al sincronizar.'; } }
+  } catch(e){ p.nubeFalla = 'No se pudo enviar; se vuelve a intentar al sincronizar.'; } }
+  vigente();
   const res = await pedir('POST', DOCS + ':runQuery', {structuredQuery:{from:[{collectionId:'compartidos'}], where:{fieldFilter:{field:{fieldPath:'participantes'}, op:'ARRAY_CONTAINS', value:sv(yo)}}}}, await token());
-  const vistos = new Set();
+  vigente();
+  let completa = respuestaCompartidosCompleta(res);
+  const vistos = new Set(), pendientes = [];
   (Array.isArray(res) ? res : []).forEach(x => { try {   /* 13.5.0: un documento raro ya no bloquea los demás */
-    const d = x.document; if(!d) return; const id = d.name.split('/').pop(), f = d.fields; vistos.add(id);
+    const d = x.document; if(!d || !respuestaCompartidosCompleta([x])) return;
+    const id = d.name.split('/').pop(), f = d.fields; vistos.add(id);
     { /* 13.5.4: guarda el correo de la otra persona con el nombre con que la ves. Antes, al compartirle un pago a
          "Alexis" (contacto creado al recibir sus pagos, sin correo) no se encontraba su cuenta y el pago NUNCA se enviaba. */
       const em = ((f.participantes && f.participantes.arrayValue && f.participantes.arrayValue.values) || []).map(v => v.stringValue).find(e => e && e.toLowerCase() !== (yo || '').toLowerCase());
@@ -2679,48 +2938,70 @@ async function sincronizar(){
     }
     const nuevo = !p, montoAntes = p ? p.monto : '';
     if(nuevo) p = {id: Date.now() + Math.floor(Math.random()*1000), nubeId:id, pagado:false, hist:[]};
+    if(gs(f,'datos') && !gs(f,'datos').startsWith('e2e1:')){ completa = false; return; }
     const firma = [gs(f,'pagadoV'), gs(f,'parteOk'), gs(f,'nombre'), gs(f,'monto'), gs(f,'vence'), gs(f,'frec'), gi(f,'parteCreador',50), gs(f,'fijoCreador'), gs(f,'credito'), gi(f,'diaCorte',0), gs(f,'minimo'), gs(f,'datos')].join('|');
     if(!nuevo && firma === p.nubeFirma) return;
-    if(!nuevo && p.vence !== gs(f,'vence')) p.pagado = false;
+    const cambioFecha = nuevo || p.vence !== gs(f,'vence');
+    if(cambioFecha){ p.pagado = false; p.pagadoDia = ''; }
     Object.assign(p, {nombre:gs(f,'nombre'), monto:gs(f,'monto'), vence:gs(f,'vence'), frec:gs(f,'frec') || 'M1', cat:gs(f,'cat') || adivinarCat(gs(f,'nombre')),
       compartido:true, miParte:100 - gi(f,'parteCreador',50), miFijo: gs(f,'fijoCreador') ? String(Math.max(0, num(gs(f,'monto')) - num(gs(f,'fijoCreador'))).toFixed(2)) : '', conQuien:nomCreador(f), creadoPor:nomCreador(f), nubeFirma:firma,
       credito:!!gs(f,'credito'), tipoCred:gs(f,'credito') || 'tarjeta', diaCorte:gi(f,'diaCorte',0), minimo:gs(f,'minimo')});
     if(!nuevo && montoAntes && montoAntes !== p.monto && (p.credito || p.variable)) p.montoAct = {m: p.monto, f: iso(hoy()), h: horaCorta(), corte: corteActual(p)};   /* el creador actualizó el monto tras el corte: flecha verde + registro */
     { const pv = gs(f,'pagadoV'), po = gs(f,'parteOk');   // quien lo creó confirmó el pago (o que recibió tu parte): aquí queda pagado
       const parte = po && po === p.vence;
-      if(((pv && pv === p.vence) || parte) && !p.pagado){ p.pagado = true; (p.hist = p.hist||[]).push({f:iso(hoy()), v:p.vence, m:p.monto, per:p.periodo||''}); if(!nuevo) avisoNube(parte ? `✅ ${nomCreador(f)} confirmó que recibió tu parte de ${sinPrefijo(p.nombre)}.` : `✅ ${nomCreador(f)} pagó ${sinPrefijo(p.nombre)}: aquí también quedó pagado.`); }
-      else if(!pv && !po && p.pagado && !nuevo){ p.pagado = false; } }
-    { const pp = D.pagos.find(z => z.nubeId === id); const crudo = gs(f,'datos');
+      if(((pv && pv === p.vence) || parte) && !p.pagado){ registrarEstado(p, true); if(!nuevo) avisoNube(parte ? `✅ ${nomCreador(f)} confirmó que recibió tu parte de ${sinPrefijo(p.nombre)}.` : `✅ ${nomCreador(f)} pagó ${sinPrefijo(p.nombre)}: aquí también quedó pagado.`); }
+      else if(!pv && !po && p.pagado && !nuevo){ registrarEstado(p, false); } }
+    { const pp = p; const crudo = gs(f,'datos');
       const creador = ((f.participantes && f.participantes.arrayValue && f.participantes.arrayValue.values) || []).map(v => v.stringValue).find(e => e && e.toLowerCase() !== yo.toLowerCase()) || '';
-      if(pp && crudo.startsWith('e2e1:')) pubDeCorreo(creador).then(pubC => Boveda.e2eDescifrar(pubC, crudo)).then(txt => { const dd = JSON.parse(txt);
+      const reintentar = () => { if(uid === D.nube?.uid && pp.nubeFirma === firma){ pp.nubeFirma = ''; completa = false; } };
+      if(pp && crudo.startsWith('e2e1:')) pendientes.push(pubDeCorreo(creador).then(pubC => Boveda.e2eDescifrar(pubC, crudo)).then(txt => {
+        if(uid !== D.nube?.uid || pp.nubeFirma !== firma || !D.pagos.includes(pp)) return;
+        const dd = JSON.parse(txt);
         const o = {cuenta:dd.c||'', referencia:dd.r||'', titular:dd.t||'', numTarjeta:dd.n||'', expira:dd.e||'', cvv:dd.v||''}; pp.numServicio = dd.s || '';
         pp.cuentaUlt = ocultar(o.cuenta); pp.refUlt = ocultar(o.referencia); pp.titularVis = o.titular; pp.tarjetaUlt = ocultar(o.numTarjeta); pp.tieneDatos = true; guardar();
-        return Boveda.guardar(pp.id, o); }).catch(() => {});
-      else if(pp){ let dd = null; try{ dd = crudo ? JSON.parse(crudo) : null; }catch(e){}
-        const o = dd ? {cuenta:dd.c||'', referencia:dd.r||'', titular:dd.t||'', numTarjeta:dd.n||'', expira:dd.e||'', cvv:dd.v||''} : {cuenta:'', referencia:'', titular:''};
-        pp.cuentaUlt = ocultar(o.cuenta); pp.refUlt = ocultar(o.referencia); pp.titularVis = o.titular; pp.tarjetaUlt = ocultar(o.numTarjeta || ''); pp.tieneDatos = !!(o.cuenta || o.referencia || o.titular || o.numTarjeta);
-        Boveda.guardar(pp.id, o).catch(() => {}); } }
-    p.ancla = fecha(p.vence).getDate();
+        return Boveda.guardar(pp.id, o); }).catch(reintentar));
+      else if(pp && f.datos && !crudo){
+        pp.cuentaUlt = pp.refUlt = pp.titularVis = pp.tarjetaUlt = pp.numServicio = '';
+        pp.tieneDatos = false;
+        pendientes.push(Boveda.guardar(pp.id, {}).catch(reintentar));
+      }
+    }
+    if(cambioFecha) p.ancla = fecha(p.vence).getDate();
     if(nuevo){ D.pagos.push(p); nue++; } else cam++;
-  } catch(e){ console.warn('sincronizar: documento', e); } });
-  D.invitaciones = (D.invitaciones || []).filter(z => vistos.has(z.id));
+  } catch(e){ completa = false; } });
+  await Promise.all(pendientes);
+  vigente();
+  if(completa) D.invitaciones = (D.invitaciones || []).filter(z => vistos.has(z.id));
   for(const ida of (window._autoAcep || []).splice(0)){ try{ await pedir('PATCH', DOCS + '/compartidos/' + ida + '?updateMask.fieldPaths=estado&updateMask.fieldPaths=actualizado', {fields:{estado:sv('aceptado'), actualizado:iv(Date.now())}}, await token()); D.invitaciones = D.invitaciones.filter(z => z.id !== ida); avisoNube('✅ Ya tienes tu pago compartido de la invitación: se agregó a tus pagos.'); setTimeout(() => sincronizar().then(pintar).catch(() => {}), 800); }catch(e){} }
   if(!sincronizar._otra && D.pagos.some(p => !p.nubeId && p.compartido && !p.creadoPor && (D.correoDe || {})[(p.conQuien || '').trim().toLowerCase()])){
     sincronizar._otra = true; setTimeout(() => sincronizar().then(pintar).catch(() => {}).finally(() => { sincronizar._otra = false; }), 1200); }   /* 13.5.4: ya se sabe su correo: se envía de una vez */
-  const fuera = Array.isArray(res) ? D.pagos.filter(p => p.creadoPor && p.nubeId && !vistos.has(p.nubeId)) : [];   /* 13.6: sin respuesta no se borra nada */
+  vigente();
+  const fuera = completa ? D.pagos.filter(p => p.creadoPor && p.nubeId && !vistos.has(p.nubeId)) : [];   /* 13.6: sin respuesta no se borra nada */
   fuera.forEach(p => { avisoNube(`🗑️ ${p.creadoPor} eliminó el pago compartido ${sinPrefijo(p.nombre)}.`); (D.eliminadosAviso = D.eliminadosAviso || []).push({de:p.creadoPor, nombre:sinPrefijo(p.nombre)}); });
   const antes = D.pagos.length; D.pagos = D.pagos.filter(p => !fuera.includes(p)); qui = antes - D.pagos.length;
-  D.nube.ultima = Date.now(); guardar();
+  const pendiente = !completa || !!D.borrarDocs?.length || D.pagos.some(p => p.nubeFalla && !/aún no us/.test(p.nubeFalla));
+  if(!pendiente) D.nube.ultima = Date.now();
+  guardar();
   const r = []; if(sub) r.push(sub + (sub === 1 ? ' pago compartido subido' : ' pagos compartidos subidos')); if(nue) r.push(nue + (nue === 1 ? ' pago nuevo para ti' : ' pagos nuevos para ti')); if(cam) r.push(cam + ' actualizados'); if(qui) r.push(qui + ' quitados');
+  if(pendiente) r.push('Sincronización incompleta. Vuelve a intentarlo.');
   return r.length ? r.join(' · ') : 'Todo al día';
 }
 async function publicarPerfil(){
-  try{ let tel = (D.miTel || '').replace(/\D/g, ''); if(tel.length >= 10) tel = tel.slice(-10);
-    const pub = await Boveda.publica();
-    const clave = ['h2', D.nube.correo, tel, D.nombre, pub.length].join('|'); if(clave === D.perfilPublicado) return;
-    const fields = {correo:sv(D.nube.correo.toLowerCase()), nombre:sv(D.nombre || ''), pub:sv(pub)}; if(tel.length === 10) fields.telH = sv(await telHash(tel));   /* 13.6.2: el número ya no se publica tal cual */
-    await pedir('PATCH', DOCS + '/usuarios/' + D.nube.uid, {fields}, await token());
-    D.perfilPublicado = clave; guardar(); }catch(e){}
+  const uid = D.nube?.uid, correo = D.nube?.correo?.toLowerCase();
+  if(!uid || !correo) return;
+  try{
+    let tel = (D.miTel || '').replace(/\D/g, ''); if(tel.length >= 10) tel = tel.slice(-10);
+    const pub = await Boveda.publica(), nombre = D.nombre || '';
+    // Dos llaves distintas de la misma curva suelen tener exactamente la misma longitud.
+    const clave = JSON.stringify([uid, correo, tel, nombre, pub]);
+    if(!pub || clave === D.perfilPublicado) return;
+    const fields = {correo:sv(correo), nombre:sv(nombre), pub:sv(pub)};
+    if(tel.length === 10) fields.telH = sv(await telHash(tel));
+    const tk = await token();
+    if(uid !== D.nube?.uid) return;
+    await pedir('PATCH', DOCS + '/usuarios/' + uid, {fields}, tk);
+    if(uid === D.nube?.uid){ D.perfilPublicado = clave; guardar(); }
+  }catch(e){}
 }
 function nomCreador(f){
   const em = ((f.participantes && f.participantes.arrayValue && f.participantes.arrayValue.values) || []).map(v => v.stringValue).find(e => e && e.toLowerCase() !== (D.nube.correo||'').toLowerCase()) || '';
@@ -2769,7 +3050,11 @@ async function responderSolicitud(p, aprobar){
   return aprobar ? 'Cambio aprobado y compartido.' : 'Cambio rechazado.';
 }
 function describir(sol){ try{ const o = JSON.parse(sol); return [o.nombre && 'Nombre: ' + o.nombre, o.monto != null && 'Monto: $' + o.monto, o.vence && 'Fecha: ' + corto(o.vence)].filter(Boolean).join(' · '); }catch(e){ return ''; } }
-function borrarNube(p){ if(!p.creadoPor && p.nubeId && D.nube && D.nube.refresh) token().then(t => fetch(DOCS + '/compartidos/' + p.nubeId, {method:'DELETE', headers:{Authorization:'Bearer ' + t}})).catch(() => {}); }
+function borrarNube(p){
+  if(p.creadoPor) return;
+  const ids = [p.nubeId, ...(p.grupo || []).map(m => m.nid)].filter(Boolean);
+  D.borrarDocs = [...new Set([...(D.borrarDocs || []), ...ids])];
+}
 
 /* 13.6: ventana con diseño (como las de Apariencia): ícono grande, título centrado, tarjeta de detalle y botones grandes */
 
@@ -2845,6 +3130,7 @@ async function msiImportar(inp, tjDef){   /* 13.8.2: importa pagos de CUALQUIER 
     if(otros.length){ x.compartido = true; window._gMod = 'monto';
       window._gente = otros.map(o => { const q3 = normT(o.q).slice(0, 3), per = personas().find(z => normT(z.nombre).startsWith(normT(o.q)) || normT(o.q).startsWith(normT(z.nombre).split(' ')[0]) || (q3.length === 3 && normT(z.nombre).startsWith(q3))); return {n: per ? per.nombre : o.q, v:String(o.v)}; });
       genteGuardar(x, {conQuien:{value:''}}); }
+    x.ancla = fecha(x.vence).getDate();
     D.pagos.push(x); nuevos++;
     const qc = msiQuincena(x.vence), qa = normT(f[c.q] || '').toLowerCase(), ok = !qa || qa.startsWith(qc[0]);
     check += `${ok ? '✓' : '⚠️'} ${esc(f[0])} · ${CATS[x.cat] ? CATS[x.cat][1] : 'Otro'} · ${qc} quincena${ok ? '' : ' (el archivo dice ' + esc(f[c.q]) + ')'}<br>`; }
@@ -2944,7 +3230,7 @@ function tutorialEditor(c){
   const ej = (EJ_NOM[c] || 'Pagar Netflix');
   const pasos = [['Nombre', `Cómo quieres identificar este pago. Mientras escribes te sugerimos nombres; si no aparece, se queda lo que escribiste. Ejemplo: ${esc(ej)}.`, () => el('[name="nombre"]'), null, null],
     ['Monto', esCredito(c) ? 'Lo que debes pagar en este periodo para no generar intereses. Si aún no lo sabes, déjalo vacío: después del corte te avisamos para actualizarlo.' : 'Cuánto pagas cada vez. Si cambia, pon el último o déjalo vacío.', () => el('[name="monto"]'), null, null],
-    ['Calendarizar', 'Elige el día en que vence el pago. Con esto te avisamos antes y lo vemos en el calendario.', () => el('[name="vence"]'), null, null],
+    ['Fecha de pago', 'Elige el día en que vence el pago. Con esto te avisamos antes y lo vemos en el calendario.', () => el('[name="vence"]'), null, null],
     ['Se repite', 'Cada cuánto vuelve a tocar este pago. Ejemplo: Mensual.', () => el('[name="frec"]'), null, null]];
   (EXT[c] || []).forEach(([k, et]) => { const x = el(`[name="x_${k}"]`), s0 = x && x.style.display === 'none' && x.previousElementSibling && x.previousElementSibling.tagName === 'SELECT' ? x.previousElementSibling : x;
     if(visible(s0)){ const [t, tx] = ayudaCampo(k, et); pasos.push([esc(t), esc(tx), () => s0, null, null]); } });
@@ -3205,7 +3491,7 @@ function tutorialLista(id){
    4) al entrar, el encabezado sube y se desvanece mostrando la app. Solo al abrir la app. */
 let _authCfg = null;
 async function authCfg(){ if(_authCfg) return _authCfg; try{ const r = await fetch('auth.json', {cache:'no-store'}); _authCfg = r.ok ? await r.json() : {}; }catch(e){ _authCfg = {}; } return _authCfg; }
-function pideCuentaWeb(){ return !(D.nube && D.nube.uid) && !window._sinCuenta; }   /* 13.11.2: "sin cuenta" solo vale mientras la app sigue abierta */
+function pideCuentaWeb(){ return !(D.nube && D.nube.uid) && !window._sinCuentaSesion; }   /* 13.11.2: "sin cuenta" solo vale mientras la app sigue abierta */
 function entradaWeb(alTerminar){
   if(document.getElementById('entrada')){ if(alTerminar) alTerminar(); return; }
   const pedir = pideCuentaWeb(), mov = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3228,7 +3514,7 @@ async function tarjetaEntradaWeb(e, salir){
     <button class="enLink" data-en="olvide">¿Olvidaste tu contraseña?</button>
     <button class="btn lleno enEntrar" data-en="entrar">Entrar</button>
     <div class="enSep"><span></span>o continúa con<span></span></div>
-    <div id="enGoogle" class="enGoogle"><span class="gris chico">Entrar con Google se activa pronto.</span></div>
+    <div id="enGoogle" class="enGoogle"><span class="gris chico">Cargando acceso con Google…</span></div>
     <button class="enCrear" data-en="crear">¿No tienes cuenta?&nbsp; <b class="enAcc">Crear cuenta</b></button>
     <button class="enSin" data-en="sin">Continuar sin cuenta</button>`;
   e.appendChild(t);
@@ -3240,13 +3526,13 @@ async function tarjetaEntradaWeb(e, salir){
   t.querySelector('#enCo').addEventListener('blur', e => { const v = e.target.value.trim(); if(v) marca('enCo', corOk(v) ? '' : 'Ese correo no parece correcto'); });
   t.querySelector('#enCo').addEventListener('input', e => { if(t.querySelector('#enCoC').classList.contains('mal') && corOk(e.target.value.trim())) marca('enCo', ''); });
   t.querySelector('#enCl').addEventListener('input', e => { if(t.querySelector('#enClC').classList.contains('mal') && e.target.value.length >= 6) marca('enCl', ''); });
-  t.querySelector('.enOjo').addEventListener('click', ev => { ev.preventDefault(); const i = t.querySelector('#enCl'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; ev.currentTarget.classList.toggle('ver', ver); vibrar([10]); });
+  t.querySelector('.enOjo').addEventListener('click', ev => { ev.preventDefault(); const i = t.querySelector('#enCl'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; ev.currentTarget.classList.toggle('ver', ver); ev.currentTarget.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña'); vibrar([10]); });
   const trad = m => /EMAIL_EXISTS|Ya existe/.test(m) ? 'Ese correo ya tiene cuenta: toca Entrar.' : /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|incorrect/i.test(m) ? 'Correo o contraseña incorrectos.' : /WEAK_PASSWORD/.test(m) ? 'La contraseña debe tener al menos 6 caracteres.' : /TOO_MANY/.test(m) ? 'Demasiados intentos. Espera unos minutos.' : /fetch|network|conex/i.test(m) ? 'Sin conexión. Revisa tu internet.' : (m.length > 120 ? 'No se pudo. Intenta de nuevo.' : m);
   t.addEventListener('click', async ev => { const b = ev.target.closest('[data-en]'); if(!b) return; vibrar([12]);
     b.animate([{transform:'scale(.96)'},{transform:'none'}], {duration:200, easing:CURVA});
     const co = t.querySelector('#enCo').value.trim().toLowerCase(), cl = t.querySelector('#enCl').value, a = b.dataset.en; err('');
-    if(a === 'sin'){ window._sinCuenta = true; return salir(); }
-    if(a === 'olvide'){ if(!co.includes('@')) return err('Escribe tu correo y te enviamos cómo cambiar tu contraseña.');
+    if(a === 'sin'){ window._sinCuentaSesion = true; return salir(); }
+    if(a === 'olvide'){ if(!corOk(co)) return err('Escribe tu correo y te enviamos cómo cambiar tu contraseña.');
       try{ await pedir('POST', AUTHU + 'sendOobCode?key=' + FB.key, {requestType:'PASSWORD_RESET', email:co}); aviso('Te enviamos un correo a ' + co + ' para cambiar tu contraseña'); }catch(x){ err(trad(String(x && x.message || x))); } return; }
     if(!corOk(co)) return marca('enCo', co ? 'Ese correo no parece correcto' : 'Escribe tu correo');
     if(cl.length < 6) return marca('enCl', 'Mínimo 6 caracteres');
@@ -3255,6 +3541,7 @@ async function tarjetaEntradaWeb(e, salir){
     catch(x){ err(trad(String(x && x.message || x))); } finally { b.disabled = false; } });
   /* Google: se activa cuando el proveedor está encendido (auth.json trae el id de cliente) */
   const cfg = await authCfg();
+  if(!cfg.googleClientId) t.querySelector('#enGoogle').textContent = 'Acceso con Google no disponible en este momento.';
   if(cfg.googleClientId){
     const g = t.querySelector('#enGoogle'); g.innerHTML = '<div id="enGbtn"></div>';
     const cargar = () => new Promise((ok, mal) => { if(window.google && google.accounts) return ok(); const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
@@ -3311,9 +3598,9 @@ function enlazarCuenta(){
 /* ===================== avisos (Web Push) ===================== */
 const VAPID_PUB = 'BBWWlUcYHEoRWfJrS4J4p2rj-XzlQkzoSu9eCR5LhdSggqxL34HEPqwGJMD1YiPAczz6aJDKoOonXTQ_W5BTMVU';
 function b64u(s){ const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from([...b].map(c => c.charCodeAt(0))); }
-function proximosParaAviso(){ return ordenados().filter(p => !p.pagado && dias(p.vence) <= 40).slice(0, 25).map(p => ({mapValue:{fields:{n:sv(sinPrefijo(p.nombre)), v:sv(p.vence)}}})); }
+function proximosParaAviso(){ return ordenados().filter(p => !p.pagado && !(esMsi(p) && p.pagoCon) && dias(p.vence) >= -3 && dias(p.vence) <= 40).slice(0, 250).map(p => ({mapValue:{fields:{n:sv(sinPrefijo(p.nombre)), v:sv(p.vence)}}})); }
 /* 13.8.4: tarjetas con día de corte, para que el robot avise en el iPhone el día del corte y al día siguiente (solo nombre, día y fecha límite; sin montos) */
-function cortesParaAviso(){ return D.pagos.filter(p => p.credito && p.diaCorte > 0).slice(0, 25).map(p => ({mapValue:{fields:{n:sv(sinPrefijo(p.nombre)), c:iv(+p.diaCorte), v:sv(p.vence || ''), a:iv(p.creadoPor ? 1 : 0)}}})); }
+function cortesParaAviso(){ return D.pagos.filter(p => p.credito && p.diaCorte > 0).slice(0, 250).map(p => ({mapValue:{fields:{n:sv(sinPrefijo(p.nombre)), c:iv(+p.diaCorte), v:sv(p.vence || ''), a:iv(p.creadoPor ? 1 : 0)}}})); }
 async function guardarAvisos(sub){
   const fields = {proximos:{arrayValue:{values:proximosParaAviso()}}, cortes:{arrayValue:{values:cortesParaAviso()}}, actualizado:iv(Date.now())};
   if(sub) fields.sub = sv(JSON.stringify(sub));
@@ -3323,7 +3610,7 @@ async function guardarAvisos(sub){
 async function activarAvisos(){
   if(!D.nube || !D.nube.refresh) return 'Primero crea tu cuenta en Mi perfil → Cuenta y pagos compartidos.';
   if(!D.nube.verif && !(await revisarVerif())) return 'Primero verifica tu correo.';
-  if(!('serviceWorker' in navigator) || !('PushManager' in window))
+  if(!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
     return 'Este navegador no permite avisos. En iPhone: ábrela en Safari, toca Compartir → "Agregar a pantalla de inicio" y ábrela desde ese ícono (iOS 16.4 o más nuevo).';
   const perm = await Notification.requestPermission();
   if(perm !== 'granted') return 'No diste permiso de notificaciones. Puedes activarlo en Ajustes del iPhone → Notificaciones → Mis Pagos.';
@@ -3465,18 +3752,28 @@ function deslizar(b, fin){
    genera y marca como NO extraíble; ni la propia página puede leer la llave, solo usarla. ===== */
 const Boveda = (() => {
   const abrir = () => new Promise((ok, mal) => { const r = indexedDB.open('mispagos-boveda', 2); r.onupgradeneeded = () => { const db = r.result; if(!db.objectStoreNames.contains('llave')) db.createObjectStore('llave'); if(!db.objectStoreNames.contains('datos')) db.createObjectStore('datos'); }; r.onsuccess = () => ok(r.result); r.onerror = mal; });
-  const op = async (tienda, modo, f) => { const db = await abrir(); return new Promise((ok, mal) => { const tx = db.transaction(tienda, modo); const req = f(tx.objectStore(tienda)); tx.oncomplete = () => ok(req && req.result); tx.onerror = mal; }); };
+  const op = async (tienda, modo, f) => {
+    const db = await abrir();
+    try { return await new Promise((ok, mal) => {
+      const tx = db.transaction(tienda, modo), req = f(tx.objectStore(tienda));
+      tx.oncomplete = () => ok(req && req.result);
+      tx.onabort = tx.onerror = () => mal(tx.error);
+    }); } finally { db.close(); }
+  };
+  // Dos pestañas nuevas deben usar la misma llave. add nunca pisa la creada por la otra.
+  const obtener = async (id, crear) => {
+    const actual = await op('llave','readonly',s => s.get(id));
+    if(actual) return actual;
+    const nueva = await crear();
+    try { await op('llave','readwrite',s => s.add(nueva,id)); return nueva; }
+    catch(e){ const otra = await op('llave','readonly',s => s.get(id)); if(otra) return otra; throw e; }
+  };
   let llaveP = null;
-  const llave = () => llaveP || (llaveP = (async () => {
-    let k = await op('llave', 'readonly', s => s.get('k'));
-    if(!k){ k = await crypto.subtle.generateKey({name:'AES-GCM', length:256}, false, ['encrypt','decrypt']); await op('llave', 'readwrite', s => s.put(k, 'k')); }
-    return k; })());
+  const llave = () => llaveP || (llaveP = obtener('k', () => crypto.subtle.generateKey({name:'AES-GCM', length:256}, false, ['encrypt','decrypt'])).catch(e=>{ llaveP=null; throw e; }));
+  const contexto = id => new TextEncoder().encode('mispagos/pago/' + id);
   let parP = null;
   const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))), deB64 = t => Uint8Array.from(atob(t), ch => ch.charCodeAt(0));
-  const par = () => parP || (parP = (async () => {
-    let k = await op('llave', 'readonly', s => s.get('e2e'));
-    if(!k){ k = await crypto.subtle.generateKey({name:'ECDH', namedCurve:'P-256'}, false, ['deriveBits']); await op('llave', 'readwrite', s => s.put(k, 'e2e')); }
-    return k; })());
+  const par = () => parP || (parP = obtener('e2e', () => crypto.subtle.generateKey({name:'ECDH', namedCurve:'P-256'}, false, ['deriveBits'])).catch(e=>{ parP=null; throw e; }));
   const llaves = {};
   const comun = async pubOtro => {
     if(llaves[pubOtro]) return llaves[pubOtro];
@@ -3489,8 +3786,21 @@ const Boveda = (() => {
     async publica(){ return b64(await crypto.subtle.exportKey('spki', (await par()).publicKey)); },
     async e2eCifrar(pubOtro, texto){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await comun(pubOtro), new TextEncoder().encode(texto))); const t = new Uint8Array(12 + ct.length); t.set(iv); t.set(ct, 12); return 'e2e1:' + b64(t); },
     async e2eDescifrar(pubOtro, s){ const t = deB64(s.slice(5)); return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:t.slice(0,12)}, await comun(pubOtro), t.slice(12))); },
-    async guardar(id, obj){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, await llave(), new TextEncoder().encode(JSON.stringify(obj))); await op('datos', 'readwrite', s => s.put({iv, ct}, String(id))); },
-    async leer(id){ try{ const r = await op('datos', 'readonly', s => s.get(String(id))); if(!r) return {cuenta:'', referencia:'', titular:''}; return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:r.iv}, await llave(), r.ct))); }
+    async guardar(id, obj){
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:contexto(id)}, await llave(), new TextEncoder().encode(JSON.stringify(obj)));
+      await op('datos', 'readwrite', s => s.put({v:2,iv,ct}, String(id)));
+    },
+    async leer(id){ try{
+      const r = await op('datos','readonly', s => s.get(String(id)));
+      if(!r) return {cuenta:'', referencia:'', titular:''};
+      if(r.v != null && r.v !== 2) throw Error('Versión incompatible');
+      const params = {name:'AES-GCM', iv:r.iv};
+      if(r.v === 2) params.additionalData = contexto(id);
+      const obj = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(params, await llave(), r.ct)));
+      if(r.v !== 2) delete obj.permiso;
+      return obj;
+    }
       catch(e){ return {cuenta:'', referencia:'', titular:'', _error:true}; } },   /* nunca deja a medias la sincronización ni el botón Ver */
   };
 })();
@@ -3498,7 +3808,18 @@ const ocultar = v => { const d = (v || '').replace(/\s/g,''); return d.length <=
 /* pasar a la bóveda los datos que estaban sin cifrar */
 async function migrarBoveda(){
   let cambio = false;
-  for(const p of D.pagos){ if(p.cuenta || p.referencia || p.titular){ await Boveda.guardar(p.id, {cuenta:p.cuenta||'', referencia:p.referencia||'', titular:p.titular||''}); p.cuentaUlt = ocultar(p.cuenta); p.refUlt = ocultar(p.referencia); p.titularVis = p.titular || ''; p.tieneDatos = true; delete p.cuenta; delete p.referencia; delete p.titular; cambio = true; } }
+  for(const p of D.pagos){
+    const campos = ['cuenta','referencia','titular','numTarjeta','expira','cvv'];
+    if(!campos.some(k=>p[k])) continue;
+    const o = await Boveda.leer(p.id);
+    if(o._error) continue;
+    for(const k of campos) if(!o[k] && p[k]) o[k]=p[k];
+    await Boveda.guardar(p.id, o);
+    p.cuentaUlt = ocultar(o.cuenta); p.refUlt = ocultar(o.referencia); p.titularVis = o.titular || '';
+    p.tarjetaUlt = ocultar(o.numTarjeta); p.tieneDatos = true;
+    for(const k of campos) delete p[k];
+    cambio = true;
+  }
   if(cambio){ guardar(); pintar(); }
 }
 setTimeout(() => migrarBoveda().catch(() => {}), 500);
@@ -3511,7 +3832,7 @@ function hojaColores(){
 /* mantener presionada la tarjeta: se menea y abre los colores */
 (() => { let tm = null;
   document.addEventListener('pointerdown', e => { const h = e.target.closest('#hero'); if(!h) return;
-    tm = setTimeout(() => { if(navigator.vibrate) navigator.vibrate(20); h.animate([{transform:'scale(1)'},{transform:'scale(1.04) rotate(-1.5deg)'},{transform:'scale(1.04) rotate(1.5deg)'},{transform:'scale(1.04) rotate(-1deg)'},{transform:'none'}], {duration:460}); setTimeout(hojaColores, 470); }, 500); });
+    tm = setTimeout(() => { vibrar(20); h.animate([{transform:'scale(1)'},{transform:'scale(1.04) rotate(-1.5deg)'},{transform:'scale(1.04) rotate(1.5deg)'},{transform:'scale(1.04) rotate(-1deg)'},{transform:'none'}], {duration:460}); setTimeout(hojaColores, 470); }, 500); });
   ['pointerup','pointercancel','pointermove'].forEach(ev => document.addEventListener(ev, e => { if(ev !== 'pointermove' || Math.abs(e.movementY) > 4) clearTimeout(tm); }));
 })();
 
@@ -3520,32 +3841,33 @@ function aviso(t){ const e = document.getElementById('toast'); e.textContent = t
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act]'); if(!b || b.tagName === 'INPUT') return;
   const a = b.dataset.act, id = b.dataset.id ? +b.dataset.id : null, n = b.dataset.n;
-  if(navigator.vibrate) navigator.vibrate(8);
+  // El pulso predeterminado solo se usa si la acción no tiene uno propio.
+  const antes = pulsosUI;
+  if(!pagosEnCurso.has(id)) queueMicrotask(() => { if(pulsosUI === antes) vibrar([12]); });
   switch(a){
-    case 'irHist': { if(navigator.vibrate) navigator.vibrate(20); b.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}], {duration:300, easing:'cubic-bezier(.3,0,.15,1)'});
+    case 'irHist': { vibrar(20); b.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}], {duration:300, easing:'cubic-bezier(.3,0,.15,1)'});
       setTimeout(() => { window._mh = undefined; window._cat = ''; estad = 0; verBalance = false; tab = 3; pintar(true); window.scrollTo({top:0});
-        setTimeout(() => { const an = document.getElementById('anclaH'); if(an){ if(navigator.vibrate) navigator.vibrate(15); window.scrollTo({top: an.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth'}); } }, 420); }, 200); break; }
+        setTimeout(() => { const an = document.getElementById('anclaH'); if(an){ vibrar(15); window.scrollTo({top: an.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth'}); } }, 420); }, 200); break; }
     case 'tab': if(+n === 3 && tab === 3 && verBalance){ verBalance = false; pintar(true); break; } if(+n === 3 && tab !== 3){ window._mh = undefined; window._cat = ''; } tab = +n; verBalance = false; pintar(true); window.scrollTo({top:0}); break;
     case 'detalle': detalle(id); break;
     case 'nuevo': b.animate([{transform:'rotate(0)'},{transform:'rotate(90deg)'}], {duration:380, easing:'cubic-bezier(.3,0,.15,1)'}); setTimeout(() => abrirHoja(`<h1>Nuevo pago</h1><label class="btn borde impBtn">📥 Importar pagos desde Excel<input type="file" accept=".csv,text/csv,text/plain,.tsv" style="display:none" onchange="cerrarHoja(); msiImportar(this, 0)"></label><p class="gris chico" style="margin:6px 4px 0">Cualquier tipo de pago, guardado como CSV. <a href="#" onclick="event.preventDefault(); msiFormato()">Descargar archivo de ejemplo</a></p>` + catsAgrupadas(([k, v]) => `<button class="pago" data-act="nuevoTipo" data-n="${k}" style="margin-bottom:8px"><span style="font-size:24px;width:40px;text-align:center">${v[0]}</span><div class="peso nom">${v[1]}</div></button>`).join('') + `<button class="btn borde" data-act="cerrar" style="margin-top:6px">Cancelar</button>`), 220); break;
-    case 'nuevoTipo': window._catNuevo = n; if(navigator.vibrate) navigator.vibrate(20); abrirTipo(n); break;   /* 13.9.1: la explicación sale encima de la lista */
+    case 'nuevoTipo': window._catNuevo = n; vibrar(20); abrirTipo(n); break;   /* 13.9.1: la explicación sale encima de la lista */
 
     case 'editar': cerrarHoja(); setTimeout(() => editor(id), 320); break;
     case 'cerrar': cerrarHoja(); break;
-    case 'borrar': if(confirm('¿Eliminar este pago?')){ const bp = D.pagos.find(p => p.id === id); if(bp){ borrarNube(bp); movimiento('🗑️ Eliminaste ' + sinPrefijo(bp.nombre) + (bp.compartido && bp.conQuien ? ' (era compartido con ' + nombreVisible(bp.conQuien) + ')' : '')); } D.pagos = D.pagos.filter(p => p.id !== id); guardar(); cerrarHoja(); pintar(); aviso('Pago eliminado'); } break;
-    case 'pagar': {
-      const p = D.pagos.find(x => x.id === id);
-      if(!b.dataset.ok){ if(!p.pagado) b.innerHTML = 'Pagado <span class="verde">✓</span>'; if(navigator.vibrate) navigator.vibrate(25);
-        b.dataset.ok = 1; b.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}], {duration:380, easing:'cubic-bezier(.3,0,.15,1)'}).onfinish = () => b.click(); break; }
-      limpiarAvisos(p);   /* ítem 6: la notificación de este movimiento ya se resolvió */
-      if(!p.pagado){ p.pagado = true; (p.hist = p.hist||[]).push({f:iso(hoy()), v:p.vence, m:p.monto, per:p.periodo||''}); aviso('✓ Marcado como pagado');
-        (D.historial = D.historial || []).push({t:Date.now(), tx:'✅ Pagaste ' + p.nombre + (p.monto ? ' · ' + dinero(num(p.monto)) : '') + ' — marcado como pagado el ' + new Date().toLocaleString('es-MX', {day:'numeric', month:'long', year:'numeric', hour:'numeric', minute:'2-digit'}) + (p.periodo ? ' · periodo ' + perTexto(p.periodo) : ''), leido:true}); }
-      else { p.pagado = false; if(p.hist && p.hist.length && p.hist[p.hist.length-1].v === p.vence) p.hist.pop(); aviso('Marcado como pendiente'); }
-      guardar(); pintar(); detalle(id, true); break; }
-    case 'capsula': { const p = D.pagos.find(x => x.id === id); if(!p) break; vibrar([20]);   /* ítem 5: tocar el cuerpo marca como pagado con 1 vibración */
-      alternarPagado(p);
-      guardar(); actualizarPagoEnSitio(p); break; }   /* ítem 2 (13.4.16): en su sitio, sin pintar(): la cápsula sale y la fila del Registro se actualiza donde estaba */
-    case 'anilloPagar': { const p = D.pagos.find(x => x.id === id); if(!p) break; vibrar([20]); marcarPagadoSuave(p, b); break; }
+    case 'borrar': {
+      const bp = D.pagos.find(p => p.id === id);
+      if(!bp || !confirm('¿Eliminar este pago?')) break;
+      const anterior = {pagos:D.pagos, borrarDocs:D.borrarDocs, historial:(D.historial || []).slice()};
+      borrarNube(bp);
+      movimiento('🗑️ Eliminaste ' + sinPrefijo(bp.nombre) + (bp.compartido && bp.conQuien ? ' (era compartido con ' + nombreVisible(bp.conQuien) + ')' : ''));
+      D.pagos = D.pagos.filter(p => p.id !== id);
+      if(!guardar()){ Object.assign(D, anterior); break; }
+      if(D.borrarDocs?.length && D.nube?.refresh) sincronizar().catch(() => {});
+      cerrarHoja(); pintar(); aviso('Pago eliminado'); break;
+    }
+    case 'pagar':
+    case 'anilloPagar': cambiarPago(D.pagos.find(x => x.id === id), b, a === 'pagar'); break;
     case 'carDot': { if(!document.querySelector('.carPlacaCont.carPlacaOn')) break;   /* 13.4.16, ítem 3: en el video los puntos solo existen mientras se desliza */ if(+n === (window._carIdx || 0)) break; const ant = window._carIdx || 0; vibrar([10]); window._carIdx = +n; carPintar(true, ant); break; }
     case 'carIr': { if(window._carSwiped && Date.now() - window._carSwiped < 350) break;   /* justo después de deslizar, el toque no abre */
       const k = carLista()[+n]; vibrar([12]);
@@ -3596,11 +3918,26 @@ document.addEventListener('click', (ev) => {
     case 'copiarSrv': navigator.clipboard && navigator.clipboard.writeText(b.dataset.t).then(() => aviso('✓ Número de servicio copiado')); break;
     case 'copiar': navigator.clipboard && navigator.clipboard.writeText(b.dataset.t).then(() => aviso('✓ Copiado')); break;
     case 'verDato': case 'copiarDato': {
-      if(!confirm(a === 'verDato' ? '¿Mostrar el dato completo?' : '¿Copiar el dato completo?')) break;
-      Boveda.leer(+b.dataset.id).then(o => { const v = o[b.dataset.k] || '';
-        if(!v){ aviso(o._error ? 'Este dato no se puede leer en este teléfono. Vuelve a capturarlo con ✎ Editar.' : 'Este dato está vacío. Captúralo con ✎ Editar.'); return; }
-        if(a === 'verDato'){ const el = document.getElementById('dv-' + b.dataset.k); if(el){ const antes = el.textContent; el.textContent = v; setTimeout(() => { el.textContent = antes; }, 30000); } }
-        else navigator.clipboard.writeText(v.replace(/\s/g,'')).then(() => { aviso('✓ Copiado (se borra en 1 min)'); setTimeout(() => navigator.clipboard.writeText('').catch(() => {}), 60000); }); }); break; }
+      const campo = b.dataset.k;
+      if(!['numTarjeta','expira','cvv','cuenta','referencia'].includes(campo)) break;
+      volverAOcultar();
+      Bloq.autorizar(a === 'verDato' ? 'Ver dato' : 'Copiar dato').then(async permitido => {
+        if(!permitido || !b.isConnected || document.hidden) return;
+        const o = await Boveda.leer(id);
+        if(!b.isConnected || document.hidden) return;
+        if(o._error || !o[campo]){ aviso('No se pudo leer el dato.'); return; }
+        if(a === 'verDato'){
+          const el = document.getElementById('dv-' + campo);
+          if(!el) return;
+          const antes = el.textContent;
+          const ocultarDato = () => { el.textContent = antes; clearTimeout(t); volverAOcultar = () => {}; };
+          const t = setTimeout(ocultarDato, 15000);
+          volverAOcultar = ocultarDato; el.textContent = o[campo];
+        } else {
+          await navigator.clipboard.writeText(o[campo].replace(/\s/g,''));
+          aviso('Copiado. Borra el portapapeles al terminar.');
+        }
+      }).catch(() => aviso('No se pudo completar la operación.')); break; }
     case 'mes': { const d = +n;
       const resto = () => { const sg = document.querySelector('#app .seg'); const r = []; let m = sg ? sg.nextElementSibling : document.querySelector('#app').firstElementChild; while(m){ r.push(m); m = m.nextElementSibling; } return r; };
       const ir = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() + d, 1); pintar();
@@ -3613,7 +3950,7 @@ document.addEventListener('click', (ev) => {
     case 'porCat': filtrarCat(n); break;
     case 'irBalance': b.animate([{transform:'scale(1)'},{transform:'scale(1.07)'},{transform:'scale(1)'}], {duration:320, easing:'cubic-bezier(.3,0,.15,1)'});
       setTimeout(() => { estad = 1; verBalance = false; enfocarBal = true; tab = 3; pintar(true); window.scrollTo({top:0}); animarBalance(); }, 200); break;
-    case 'verBalance': { const abre = n !== '0'; if(navigator.vibrate) navigator.vibrate(15); setTimeout(() => { verBalance = abre; pintar(true); window.scrollTo({top:0}); animarBalance(); }, abre ? 140 : 0); break; }
+    case 'verBalance': { const abre = n !== '0'; vibrar(15); setTimeout(() => { verBalance = abre; pintar(true); window.scrollTo({top:0}); animarBalance(); }, abre ? 140 : 0); break; }
     case 'tema': { const hacer = () => { D.tema = n; guardar(); aplicarTema(); pintar(); };
       if(document.startViewTransition) document.startViewTransition(hacer); else { document.body.animate([{opacity:.4},{opacity:1}], {duration:480, easing:'cubic-bezier(.3,0,.15,1)'}); hacer(); } break; }
     case 'nombre': { const v = prompt('¿Cómo te llamas?', D.nombre); if(v !== null){ D.nombre = v.trim(); guardar(); pintar(); } break; }
@@ -3630,35 +3967,34 @@ document.addEventListener('click', (ev) => {
       abrirHoja(`<h1>Respaldo en la nube</h1><p class="gris">Se guarda en tu cuenta (${esc(D.nube.correo)}); solo tú puedes verlo.${D.respaldoNube ? '<br>Último respaldo: ' + new Date(D.respaldoNube).toLocaleString('es-MX') : ''}</p>
         <button class="btn lleno" data-act="respGuardar">Guardar ahora</button><button class="btn borde" style="margin-top:10px" data-act="respRecuperar">Recuperar mi respaldo</button><button class="btn borde" style="margin-top:10px" data-act="cerrar">Cerrar</button>`); break;
     case 'respGuardar': cerrarHoja(); tarea(async () => {
-      const copia = Object.assign({}, D); delete copia.nube; const ahora = Date.now();
-      await pedir('PATCH', DOCS + '/avisos/' + D.nube.uid + '?updateMask.fieldPaths=respaldoWeb&updateMask.fieldPaths=respaldoWebFecha', {fields:{respaldoWeb:sv(JSON.stringify(copia)), respaldoWebFecha:iv(ahora)}}, await token());
+      const copia = datosRespaldo(), ahora = Date.now();
+      await pedir('PATCH', DOCS + '/avisos/' + D.nube.uid + '?updateMask.fieldPaths=respaldoWeb&updateMask.fieldPaths=respaldoWebFecha', {fields:{respaldoWeb:sv(copia), respaldoWebFecha:iv(ahora)}}, await token());
       D.respaldoNube = ahora; guardar(); return 'Respaldo guardado en tu cuenta.'; }); break;
     case 'respRecuperar': cerrarHoja(); tarea(async () => {
       let r; try{ r = await pedir('GET', DOCS + '/avisos/' + D.nube.uid, null, await token()); }catch(e){ if(/not found/i.test(e.message)) return 'Todavía no tienes un respaldo en la nube.'; throw e; }
       const t = r.fields && r.fields.respaldoWeb && r.fields.respaldoWeb.stringValue; if(!t) return 'Todavía no tienes un respaldo en la nube.';
-      if(!confirm('Se reemplazan tus pagos y ajustes actuales por los del respaldo. ¿Continuar?')) return '';
-      const nube = D.nube; D = JSON.parse(t); D.nube = nube; guardar(); aplicarTema(); return 'Respaldo recuperado.'; }); break;
+      return recuperarDatos(t) ? 'Respaldo recuperado.' : ''; }); break;
     case 'fondo': hojaFondo(); break;
     case 'colores': hojaColores(); break;
     case 'tutorial': { const p = D.pagos.find(x => !x.pagado); if(p) recorridoWeb(p.id); else bvAbrir(); break; }
     case 'filtroTj': { const sg = b.parentElement, act = sg.querySelector('.sel'); if(act === b) break;
       const d = [...sg.children].indexOf(b) > [...sg.children].indexOf(act) ? 1 : -1, y = window.scrollY;
       act.animate([{transform:'none'},{transform:`translateX(${b.offsetLeft - act.offsetLeft}px)`}], {duration:420, easing:'cubic-bezier(.3,0,.15,1)', fill:'forwards'}); b.style.color = 'var(--accTxt)'; b.style.position = 'relative'; b.style.zIndex = 1;
-      if(navigator.vibrate) navigator.vibrate(20);
+      vibrar(20);
       document.getElementById('listaTj').animate([{transform:'none', opacity:1},{transform:`translateX(${-d*20}%)`, opacity:0}], {duration:140, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards'});
       setTimeout(() => { window._fc = +n; pintar(); window.scrollTo(0, y); const sp = document.getElementById('segTj'); if(sp) window.scrollTo({top: sp.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth'}); const l2 = document.getElementById('listaTj'); if(l2) l2.animate([{transform:`translateX(${d*20}%)`, opacity:0},{transform:'none', opacity:1}], {duration:280, easing:'cubic-bezier(.3,0,.15,1)'}); }, 420); break; }   /* 420 ms: la pastilla llega antes de repintar (ítem 4a) */
     case 'filtroPagos': { const sg = b.parentElement, act = sg.querySelector('.sel'); if(act === b) break;
       const d = [...sg.children].indexOf(b) > [...sg.children].indexOf(act) ? 1 : -1, y = window.scrollY;
       act.animate([{transform:'none'},{transform:`translateX(${b.offsetLeft - act.offsetLeft}px)`}], {duration:420, easing:'cubic-bezier(.3,0,.15,1)', fill:'forwards'}); b.style.color = 'var(--accTxt)'; b.style.position = 'relative'; b.style.zIndex = 1;
-      if(navigator.vibrate) navigator.vibrate(20);
+      vibrar(20);
       document.getElementById('listaPagos').animate([{transform:'none', opacity:1},{transform:`translateX(${-d*20}%)`, opacity:0}], {duration:140, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards'});
       setTimeout(() => { filtroPagos = +n; pintar(); window.scrollTo(0, y); const sp = document.getElementById('segPagos'); if(sp) window.scrollTo({top: sp.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth'}); const l2 = document.getElementById('listaPagos'); if(l2) l2.animate([{transform:`translateX(${d*20}%)`, opacity:0},{transform:'none', opacity:1}], {duration:280, easing:'cubic-bezier(.3,0,.15,1)'}); }, 420); break; }   /* 420 ms: la pastilla llega antes de repintar (ítem 4a) */
     case 'enviarAct': { const p = D.pagos.find(x => x.id === id); if(!p) break; p.nubeFirma = ''; p.e2eCambio = Date.now(); guardar();
-      tarea(async () => { await sincronizar(); return p.compartirDatos ? 'Listo: se enviaron los cambios y los datos para pagar.' : 'Listo: se enviaron los cambios. (Para enviar los datos de la tarjeta, activa "Permitir que vea y copie los datos para pagar" al editar.)'; }); break; }
+      tarea(sincronizar); break; }
     case 'calSeg': deslizar(b, () => { calSeg = +n; pintar(); }); break;
     case 'irTarjeta': { const el = document.getElementById('tj-' + b.dataset.id); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(() => el.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}], {duration:520, easing:'cubic-bezier(.3,0,.15,1)'}), 600); } break; }
     case 'irTj': { const el = document.getElementById('tj-' + id); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(() => el.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}], {duration:500}), 450); } break; }
-    case 'lupa': { const inp = document.getElementById(n); if(!inp) break; if(navigator.vibrate) navigator.vibrate(20);
+    case 'lupa': { const inp = document.getElementById(n); if(!inp) break; vibrar(20);
       b.animate([{transform:'scale(1)'},{transform:'scale(.86)'},{transform:'scale(1)'}], {duration:280});
       const abrir = inp.style.display === 'none';
       if(n === 'bn') window._bnA = abrir; else if(n === 'bh') window._bhA = abrir; else window._btA = abrir;
@@ -3667,10 +4003,10 @@ document.addEventListener('click', (ev) => {
         setTimeout(() => window.scrollTo({top: b.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth'}), 120); }
       else { inp.animate([{opacity:1},{opacity:0, transform:'translateY(-12px)'}], {duration:180}).onfinish = () => { inp.style.display = 'none'; document.getElementById('app').style.paddingBottom = ''; if(inp.value){ inp.value = ''; inp.dispatchEvent(new Event('input')); } }; }
       break; }
-    case 'historial': { const d = +n ? 1 : -1; if(navigator.vibrate) navigator.vibrate(20);
+    case 'historial': { const d = +n ? 1 : -1; vibrar(20);
       window._verHist = !!+n; pintar(); window.scrollTo(0,0); const ap = document.getElementById('app'); if(ap) ap.animate([{transform:`translateX(${d*25}%)`, opacity:0},{transform:'none', opacity:1}], {duration:420, easing:'cubic-bezier(.3,0,.15,1)'}); break; }
     case 'avisos': { const d = +n ? 1 : -1;
-      if(+n){ b.animate([{transform:'rotate(0)'},{transform:'rotate(-14deg)'},{transform:'rotate(10deg)'},{transform:'rotate(0)'}], {duration:340}); if(navigator.vibrate) navigator.vibrate(20); }
+      if(+n){ b.animate([{transform:'rotate(0)'},{transform:'rotate(-14deg)'},{transform:'rotate(10deg)'},{transform:'rotate(0)'}], {duration:340}); vibrar(20); }
       setTimeout(() => { verAvisos = !!+n; pintar(); window.scrollTo(0,0); const ap = document.getElementById('app'); if(ap) ap.animate([{transform:`translateX(${d*25}%)`, opacity:0},{transform:'none', opacity:1}], {duration:420, easing:'cubic-bezier(.3,0,.15,1)'}); }, +n ? 180 : 0); break; }
     case 'borrarAvisos': if(confirm('¿Borrar todos los avisos?')){ D.historial = []; guardar(); pintar(); } break;
     case 'filtro': filtroIni = +n; pintar(); window.scrollTo(0,0); break;
@@ -3711,66 +4047,70 @@ document.addEventListener('click', (ev) => {
     case 'avisoNubeOk': D.avisosNube = []; guardar(); pintar(); break;
     case 'pagueParte': { const p = D.pagos.find(z => z.id === id); if(!p) break; const quien = nombreVisible(p.creadoPor), yaAv = n === '1';
       if(!confirm((yaAv ? `Ya le avisaste a ${quien}. ¿Quieres notificarle de nuevo?\n\n` : `¿Ya realizaste tu pago?\n\n`) + `Le llegará un aviso para que confirme que recibió tu parte (${dinero(Math.round(miMonto(p)*100)/100)}). Cuando lo confirme, aquí aparecerá como pagado.`)) break;
-      if(navigator.vibrate) navigator.vibrate(20); tarea(async () => {
+      vibrar(20); tarea(async () => {
       await pedir('PATCH', DOCS + '/compartidos/' + p.nubeId + '?updateMask.fieldPaths=recordatorio&updateMask.fieldPaths=actualizado', {fields:{recordatorio:sv(JSON.stringify({de:D.nombre || D.nube.correo, deCorreo:D.nube.correo, tipo:'pagueParte', v:p.vence, monto:miMonto(p).toFixed(2), msg:`Ya te pagué mi parte de ${sinPrefijo(p.nombre)} (${dinero(Math.round(miMonto(p)*100)/100)}). Confírmalo en Mis Pagos.`, t:Date.now()})), actualizado:iv(Date.now())}}, await token());
       (D.parteAvisada = D.parteAvisada || {})[p.nubeId] = p.vence; movimiento('✅ Avisaste que pagaste tu parte de ' + sinPrefijo(p.nombre) + ' — ' + dinero(Math.round(miMonto(p)*100)/100)); guardar();
       return 'Listo: le avisaste a ' + quien + '. Cuando confirme que lo recibió, aparecerá como pagado.'; }); break; }
     case 'confParte': { const p = D.pagos.find(z => z.id === id); if(!p) break; const pide = (D.partePide || {})[p.nubeId] || {v:p.vence, de:''};
-      b.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}], {duration:360, easing:'cubic-bezier(.3,0,.15,1)'}); if(navigator.vibrate) navigator.vibrate([20, 40, 20]);
+      b.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}], {duration:360, easing:'cubic-bezier(.3,0,.15,1)'}); vibrar([20, 40, 20]);
       tarea(async () => { limpiarAvisos(p);
       await pedir('PATCH', DOCS + '/compartidos/' + p.nubeId + '?updateMask.fieldPaths=parteOk&updateMask.fieldPaths=recordatorio&updateMask.fieldPaths=actualizado', {fields:{parteOk:sv(pide.v), recordatorio:sv(JSON.stringify({de:D.nombre || D.nube.correo, deCorreo:D.nube.correo, tipo:'parteOk', v:pide.v, msg:`Confirmé que recibí tu parte de ${sinPrefijo(p.nombre)}.`, t:Date.now()})), actualizado:iv(Date.now())}}, await token());
       (D.parteOk = D.parteOk || {})[p.nubeId] = pide.v; avisoNube(`✅ Confirmaste el pago${pide.de ? ' de ' + pide.de : ''} en ${sinPrefijo(p.nombre)}.`); guardar(); setTimeout(() => detalle(p.id), 50);
       return 'Listo: le confirmaste el pago. Le llegará un aviso y le aparecerá como pagado.'; }); break; }
-    case 'verIncl': { ev.stopPropagation(); if(navigator.vibrate) navigator.vibrate(15);   /* "Incluido": al tocarlo muestra el monto real unos segundos */
+    case 'verIncl': { ev.stopPropagation(); vibrar(15);   /* "Incluido": al tocarlo muestra el monto real unos segundos */
       const ver = !b.classList.contains('ver'); clearTimeout(b._t);
       b.animate([{opacity:.2, transform:'scale(.9)'},{opacity:1, transform:'scale(1)'}], {duration:240, easing:'cubic-bezier(.3,0,.15,1)'});
       b.classList.toggle('ver', ver); b.textContent = ver ? b.dataset.m : 'Incluido';
       if(ver) b._t = setTimeout(() => { b.classList.remove('ver'); b.textContent = 'Incluido'; b.animate([{opacity:.2},{opacity:1}], {duration:200}); }, 3500);
       break; }
-    case 'control': { const p = D.pagos.find(z => z.id === +b.dataset.id); if(navigator.vibrate) navigator.vibrate(15); cerrarHoja(); setTimeout(() => abrirHoja(controlHtml(p)), 260); break; }
-    case 'ctlMarca': { const p = D.pagos.find(z => z.id === +b.dataset.id), x = b.dataset.pe, v = b.dataset.v; if(navigator.vibrate) navigator.vibrate(15);
+    case 'control': { const p = D.pagos.find(z => z.id === +b.dataset.id); vibrar(15); cerrarHoja(); setTimeout(() => abrirHoja(controlHtml(p)), 260); break; }
+    case 'ctlMarca': { const p = D.pagos.find(z => z.id === +b.dataset.id), x = b.dataset.pe, v = b.dataset.v; vibrar(15);
       p.ctl = p.ctl || {}; p.ctl.pagos = p.ctl.pagos || {}; p.ctl.pagos[x] = p.ctl.pagos[x] || {}; if(p.ctl.pagos[x][v]) delete p.ctl.pagos[x][v]; else { p.ctl.pagos[x][v] = iso(hoy()); confirmarParteGrupo(p, x, v); }
       guardar(); b.animate([{transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1)'}], {duration:200}).onfinish = () => ctlPintar(p); break; }
     case 'ctlAnterior': { const p = D.pagos.find(z => z.id === +b.dataset.id); const pr = ctlPeriodos(p), u = pr[pr.length - 1];
       if(p.frec === 'U'){ aviso('Este pago es de una sola vez'); break; }
-      p.ctl.desde = String(p.frec).startsWith('D') ? iso(new Date(fecha(u).getTime() - +p.frec.slice(1) * DIA)) : sumarMes(u, -(+p.frec.slice(1)), p.ancla); guardar(); if(navigator.vibrate) navigator.vibrate(15); ctlPintar(p); break; }
+      p.ctl.desde = String(p.frec).startsWith('D') ? moverDias(u, -p.frec.slice(1)) : sumarMes(u, -(+p.frec.slice(1)), p.ancla); guardar(); vibrar(15); ctlPintar(p); break; }
     case 'ctlNombres': { const p = D.pagos.find(z => z.id === +b.dataset.id); const r = prompt('Escribe los nombres separados por coma', ctlPersonas(p).join(', '));
       if(r !== null){ const l = r.split(',').map(x => x.trim()).filter(Boolean); if(l.length){ p.ctl.personas = l; guardar(); ctlPintar(p); } } break; }
-    case 'ctlPersona': { const p = D.pagos.find(z => z.id === +b.dataset.id); if(navigator.vibrate) navigator.vibrate(15); const hj = document.querySelector('#capa .hoja'); if(hj){ hj.innerHTML = '<div class="asa"></div>' + personaHtml(p, b.dataset.pe); hj.scrollTop = 0; hj.animate([{opacity:0, transform:'translateX(24px)'},{opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.3,0,.15,1)'}); } break; }
+    case 'ctlPersona': { const p = D.pagos.find(z => z.id === +b.dataset.id); vibrar(15); const hj = document.querySelector('#capa .hoja'); if(hj){ hj.innerHTML = '<div class="asa"></div>' + personaHtml(p, b.dataset.pe); hj.scrollTop = 0; hj.animate([{opacity:0, transform:'translateX(24px)'},{opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.3,0,.15,1)'}); } break; }
     case 'ctlHoy': case 'ctlQuitar': { const p = D.pagos.find(z => z.id === +b.dataset.id), x = b.dataset.pe; p.ctl.pagos = p.ctl.pagos || {}; p.ctl.pagos[x] = p.ctl.pagos[x] || {};
-      if(a === 'ctlHoy'){ p.ctl.pagos[x][b.dataset.v] = iso(hoy()); confirmarParteGrupo(p, x, b.dataset.v); } else delete p.ctl.pagos[x][b.dataset.v]; guardar(); if(navigator.vibrate) navigator.vibrate(15); ctlPersonaPintar(p, x); break; }
+      if(a === 'ctlHoy'){ p.ctl.pagos[x][b.dataset.v] = iso(hoy()); confirmarParteGrupo(p, x, b.dataset.v); } else delete p.ctl.pagos[x][b.dataset.v]; guardar(); vibrar(15); ctlPersonaPintar(p, x); break; }
     case 'ctlAnteriorP': { const p = D.pagos.find(z => z.id === +b.dataset.id); if(p.frec === 'U'){ aviso('Este pago es de una sola vez'); break; }
-      const ant = v => String(p.frec).startsWith('D') ? iso(new Date(fecha(v).getTime() - +p.frec.slice(1) * DIA)) : sumarMes(v, -(+p.frec.slice(1)), p.ancla), ex = p.ctl.excluir || [];
+      const ant = v => String(p.frec).startsWith('D') ? moverDias(v, -p.frec.slice(1)) : sumarMes(v, -(+p.frec.slice(1)), p.ancla), ex = p.ctl.excluir || [];
       let a0 = ant(p.ctl.desde || p.vence); for(let k = 0; k < 24 && ex.includes(a0); k++) a0 = ant(a0);   /* se salta los que eliminaste */
-      p.ctl.desde = a0; guardar(); if(navigator.vibrate) navigator.vibrate(15); ctlPersonaPintar(p, b.dataset.pe); break; }
+      p.ctl.desde = a0; guardar(); vibrar(15); ctlPersonaPintar(p, b.dataset.pe); break; }
     case 'ctlCobrar': { const p = D.pagos.find(z => z.id === +b.dataset.id), x = b.dataset.pe, m = b.dataset.m, per = personas().find(z => z.nombre.toLowerCase() === x.toLowerCase());
       const tel = per && per.tel ? per.tel.replace(/\D/g,'') : '', telI = tel.length === 10 ? '52' + tel : tel, nube = p.nubeId && D.nube && D.nube.verif && x.toLowerCase() === nombreVisible(p.conQuien || '').toLowerCase();
       abrirHoja(`<h1>Cobrar a ${esc(x)}</h1><div class="caja gris chico" style="white-space:pre-line;line-height:1.5">${esc(m)}</div>${nube ? `<button class="btn lleno" style="margin-top:12px" data-act="recordar" data-id="${p.id}" data-m="${esc(m)}">Por Mis Pagos (le llega una notificación)</button>` : ''}<a class="btn borde" style="margin-top:10px;text-decoration:none" href="https://wa.me/${telI}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Por WhatsApp</a><button class="btn borde" style="margin-top:10px" data-act="compartirTxt" data-m="${esc(m)}">Por otra app (mensajes, correo…)</button><button class="btn borde" style="margin-top:10px" data-act="control" data-id="${p.id}">Atrás</button>`); break; }
     case 'ctlExcluir': { const p = D.pagos.find(z => z.id === +b.dataset.id), x = b.dataset.pe, v = b.dataset.v; if(!confirm(`¿Eliminar el periodo que vence el ${corto(v)}? Ya no contará en lo que debe ${x}.`)) break;
-      p.ctl.excluir = p.ctl.excluir || []; p.ctl.excluir.push(v); if(p.ctl.pagos && p.ctl.pagos[x]) delete p.ctl.pagos[x][v]; guardar(); if(navigator.vibrate) navigator.vibrate(20); ctlPersonaPintar(p, x); break; }
+      p.ctl.excluir = p.ctl.excluir || []; p.ctl.excluir.push(v); if(p.ctl.pagos && p.ctl.pagos[x]) delete p.ctl.pagos[x][v]; guardar(); vibrar(20); ctlPersonaPintar(p, x); break; }
     case 'ctlPlan': { const p = D.pagos.find(z => z.id === +b.dataset.id), pl = planesDe(p.nombre), spot = !!pl.serv, planes = pl.planes.map(x => x[0]);
       const hj = document.querySelector('#capa .hoja'); if(hj){ hj.innerHTML = '<div class="asa"></div>' + `<h1>${spot ? 'Plan de ' + pl.serv : 'Tipo de plan'}</h1><div class="caja" style="padding:4px 16px">${planes.map((x, i) => `<button class="dato opRadio" style="width:100%;padding:14px 0;${i ? 'border-top:1px solid var(--line)' : ''}" data-act="ctlPlanSel" data-id="${p.id}" data-n="${esc(x)}" data-volver="${b.dataset.volver || ''}"><span class="rad${(p.ext || {}).plan === x ? ' on' : ''}"></span><span class="peso" style="text-align:left;padding-left:14px">${x}</span></button>`).join('')}</div><button class="btn borde" style="margin-top:14px" data-act="${b.dataset.volver ? 'detalle' : 'control'}" data-id="${p.id}">Atrás</button>`; } break; }
     case 'ctlPlanSel': { const p = D.pagos.find(z => z.id === +b.dataset.id); p.ext = p.ext || {}; p.ext.plan = b.dataset.n; guardar(); document.querySelectorAll('.opRadio .rad').forEach(r => r.classList.toggle('on', b.contains(r))); setTimeout(() => b.dataset.volver ? detalle(p.id) : ctlPintar(p), 220); break; }
     case 'autoRecAj': abrirHoja(`<h1>Recordar a quien compartes</h1><p class="gris chico" style="margin:-6px 4px 12px">Mis Pagos le manda un recordatorio a la persona con la que compartes el pago.</p><div class="caja" style="padding:4px 16px">${['Sí: 2 días antes, 1 día antes y el día límite','No, yo les aviso'].map((x,i) => `<button class="dato opRadio" style="width:100%;padding:14px 0;${i ? 'border-top:1px solid var(--line)' : ''}" data-act="autoRecSel" data-n="${i}"><span class="rad${(D.autoRec === false ? 1 : 0) === i ? ' on' : ''}"></span><span class="peso" style="text-align:left;padding-left:14px">${x}</span></button>`).join('')}</div><button class="btn borde" style="margin-top:14px" data-act="cerrar">Cerrar</button>`); break;
-    case 'autoRecSel': document.querySelectorAll('.opRadio .rad').forEach(r => r.classList.toggle('on', b.contains(r))); D.autoRec = +n === 0; guardar(); setTimeout(() => { cerrarHoja(); pintar(); }, 220); break;
+    case 'autoRecSel': document.querySelectorAll('.opRadio .rad').forEach(r => r.classList.toggle('on', b.contains(r))); D.autoRec = +n === 0; guardar();
+      if(D.nube?.verif) sincronizar().then(r => { if(r.includes('incompleta')) aviso(r); }).catch(() => aviso('El cambio se aplicará al sincronizar.'));
+      setTimeout(() => { cerrarHoja(); pintar(); }, 220); break;
     case 'ctlPrecio': { const p = D.pagos.find(z => z.id === +b.dataset.id); const m = prompt(`Precio actual: ${dinero(num(p.monto))}. ¿Cuál es el nuevo precio total?`); if(m === null || !num(m)) break;
       const opc = [sumarMes(p.vence, -1, p.ancla), p.vence, sumarMes(p.vence, 1, p.ancla)], el = prompt(`¿Desde qué periodo aplica?\n1) ${corto(opc[0])}\n2) ${corto(opc[1])} (actual)\n3) ${corto(opc[2])}`, '2'); if(el === null) break;
       const desde = opc[Math.min(3, Math.max(1, +el || 2)) - 1]; registrarPrecio(p, p.monto, String(num(m)), desde); if(desde <= p.vence) p.monto = String(num(m)); if(p.nubeId && D.nube && D.nube.verif) sincronizar().catch(() => {});
-      guardar(); if(navigator.vibrate) navigator.vibrate(15); if(b.dataset.volver) detalle(p.id); else ctlPintar(p); break; }
+      guardar(); vibrar(15); if(b.dataset.volver) detalle(p.id); else ctlPintar(p); break; }
     case 'usarPrecio': { const p = D.pagos.find(z => z.id === +b.dataset.id), of = +b.dataset.m; if(!confirm(`Cambiará de ${dinero(num(p.monto))} a ${dinero(of)} desde el periodo que vence el ${corto(p.vence)}. Lo pagado antes no cambia.`)) break;
-      registrarPrecio(p, p.monto, String(of), p.vence); p.monto = String(of); movimiento(`💲 Actualizaste el precio de ${sinPrefijo(p.nombre)}: ${dinero(of)}`); guardar(); if(p.nubeId && D.nube && D.nube.verif) sincronizar().catch(() => {}); if(navigator.vibrate) navigator.vibrate(20); detalle(p.id); break; }
+      registrarPrecio(p, p.monto, String(of), p.vence); p.monto = String(of); movimiento(`💲 Actualizaste el precio de ${sinPrefijo(p.nombre)}: ${dinero(of)}`); guardar(); if(p.nubeId && D.nube && D.nube.verif) sincronizar().catch(() => {}); vibrar(20); detalle(p.id); break; }
     case 'compartirQ': abrirHoja(`<h1>Compartir reporte quincenal</h1><div class="caja" style="padding:4px 16px">${['Todos los pagos','Solo pagos propios','Solo pagos compartidos'].map((x,i) => `<button class="dato" style="width:100%;padding:14px 0;${i ? 'border-top:1px solid var(--line)' : ''}" data-act="compartirQSel" data-n="${i}"><span class="peso" style="text-align:left">${x}</span><span class="gris">›</span></button>`).join('')}</div><p class="gris chico" style="margin:10px 4px 0">Se abre el menú de tu teléfono para mandarlo por WhatsApp, mensajes, correo u otra app.</p><button class="btn borde" style="margin-top:14px" data-act="cerrar">Cerrar</button>`); break;
-    case 'compartirQSel': { const fl = +n, tx = reporteQ(fl); cerrarHoja(); if(navigator.vibrate) navigator.vibrate(15);
+    case 'compartirQSel': { const fl = +n, tx = reporteQ(fl); cerrarHoja(); vibrar(15);
       imagenReporte(fl).then(f => { if(f && navigator.canShare && navigator.canShare({files:[f]})) return navigator.share({files:[f], title:'Reporte quincenal', text:'📊 Reporte quincenal · Mis Pagos'});
         if(navigator.share) return navigator.share({title:'Reporte quincenal', text:tx}); return navigator.clipboard.writeText(tx).then(() => aviso('✓ Reporte copiado')); }).catch(() => {}); break; }
-    case 'alertaQ': if(navigator.vibrate) navigator.vibrate(20); b.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}], {duration:300}); aviso(`Esta quincena tus pagos suman ${b.dataset.m}${b.dataset.pg ? ` (ya pagaste ${b.dataset.pg} y te faltan ${b.dataset.f})` : ''} y pasan lo que recibes (${b.dataset.q}) por ${b.dataset.d}.`); break;
-    case 'parteBloq': if(navigator.vibrate) navigator.vibrate([10,40,10]); b.animate([{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}], {duration:220}); aviso(n === 'solicitar' ? 'Primero pide la actualización del monto (en "Solicitudes y recordatorios"). Si la otra persona ya lo actualizó, este botón se habilita solo.' : 'Aún no hace corte: cuando se actualice el monto podrás pagar tu parte'); break;
+    case 'alertaQ': vibrar(20); b.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}], {duration:300}); aviso(`Esta quincena tus pagos suman ${b.dataset.m}${b.dataset.pg ? ` (ya pagaste ${b.dataset.pg} y te faltan ${b.dataset.f})` : ''} y pasan lo que recibes (${b.dataset.q}) por ${b.dataset.d}.`); break;
+    case 'parteBloq': vibrar([10,40,10]); b.animate([{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}], {duration:220}); aviso(n === 'solicitar' ? 'Primero pide la actualización del monto (en "Solicitudes y recordatorios"). Si la otra persona ya lo actualizó, este botón se habilita solo.' : 'Aún no hace corte: cuando se actualice el monto podrás pagar tu parte'); break;
     case 'compartirTxt': { const m = b.dataset.m; if(navigator.share) navigator.share({text:m}).catch(() => {}); else navigator.clipboard.writeText(m).then(() => aviso('✓ Mensaje copiado')); break; }
     case 'recordar': { const p = D.pagos.find(z => z.id === id); tarea(async () => {
-      await pedir('PATCH', DOCS + '/compartidos/' + p.nubeId + '?updateMask.fieldPaths=recordatorio&updateMask.fieldPaths=actualizado', {fields:{recordatorio:sv(JSON.stringify({de:D.nombre || D.nube.correo, deCorreo:D.nube.correo, msg:b.dataset.m, t:Date.now()})), actualizado:iv(Date.now())}}, await token());
+      const nid = esMulti(p) ? p.grupo[+n]?.nid : p.nubeId;
+      if(!nid) throw Error('Vuelve a abrir el pago para elegir a la persona.');
+      await pedir('PATCH', DOCS + '/compartidos/' + nid + '?updateMask.fieldPaths=recordatorio&updateMask.fieldPaths=actualizado', {fields:{recordatorio:sv(JSON.stringify({de:D.nombre || D.nube.correo, deCorreo:D.nube.correo, msg:b.dataset.m, t:Date.now()})), actualizado:iv(Date.now())}}, await token());
       movimiento('🔔 Enviaste un recordatorio de ' + sinPrefijo(p.nombre)); guardar();
       return 'Recordatorio enviado. Le llegará una notificación de Mis Pagos.'; }); break; }
-    case 'avisos': tarea(activarAvisos); break;
+    case 'activarAvisos': tarea(activarAvisos); break;
     case 'sync': cerrarHoja(); tarea(sincronizar); break;
     case 'verif': cerrarHoja(); tarea(async () => (await revisarVerif()) ? 'Correo verificado. ' + await sincronizar() : 'Todavía no aparece verificado. Revisa tu correo (también en spam).'); break;
     case 'salir': delete D.nube; guardar(); cerrarHoja(); pintar(); aviso('Sesión cerrada'); break;
@@ -3797,16 +4137,17 @@ document.addEventListener('click', (ev) => {
       if(k1.length < 6){ aviso('Usa al menos 6 caracteres'); break; }
       if(prompt('Repite la contraseña') !== k1){ aviso('Las contraseñas no coinciden'); break; }
       cifrarRespaldo(datosRespaldo(), k1).then(txt => { const blob = new Blob([txt], {type:'application/json'});
-        const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'mis-pagos-respaldo.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }); break; }
+        const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'mis-pagos-respaldo.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+      }).catch(() => aviso('No se pudo crear el respaldo. Vuelve a intentarlo.')); break; }
   }
 });
 document.addEventListener('change', (ev) => {
   if(ev.target.dataset.act !== 'importar' || !ev.target.files[0]) return;
   ev.target.files[0].text().then(async t => {
     if(t.includes('"mispagos-cifrado"')){ const k = prompt('Contraseña del respaldo'); if(k === null) return; try{ t = await descifrarRespaldo(t, k); }catch(e){ aviso(e.message); return; } }
-    const d = JSON.parse(t); if(!d.pagos) throw 0;
-    const conservar = {nube:D.nube, bloqueo:D.bloqueo, equipoId:D.equipoId, sesionDesde:D.sesionDesde, sesionVista:D.sesionVista};   /* tu sesión y tu contraseña de entrada se quedan como están */
-    D = Object.assign(d, conservar); guardar(); aplicarTema(); pintar(); aviso('✓ Respaldo cargado'); }).catch(() => aviso('Ese archivo no es un respaldo de Mis Pagos'));
+    if(recuperarDatos(t)){ pintar(); aviso('✓ Respaldo cargado'); }
+  }).catch(e => aviso(e instanceof SyntaxError ? 'Ese archivo no es un respaldo válido' : e.message))
+    .finally(() => { ev.target.value = ''; });
 });
 
 /* ===================== pintar ===================== */
@@ -3827,9 +4168,9 @@ function aplicarTema(){
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { aplicarTema(); pintar(); });
 function pintar(anim){
-  try{ msiSync(); }catch(e){}   /* 13.8: compras a meses siguen a su tarjeta */
   if(window._carArr){ window._pintarPend = [anim]; return; }   /* un repintado a mitad de arrastre del carrusel mataría el gesto: se aplaza al soltar */
   avanzar();
+  msiSync();   /* Aplicar la fecha de la tarjeta después de avanzar el periodo. */
   const app = document.getElementById('app');
   app.innerHTML = [inicio, () => `<div class="seg"><button class="${calSeg===0?'sel':''}" data-act="calSeg" data-n="0">Calendario</button><button class="${calSeg===1?'sel':''}" data-act="calSeg" data-n="1">Quincenas</button></div>` + (calSeg ? quincenasV() : calendario()), carteraV, estadisticas, () => (verCar ? pantallaCarrusel() : ajustes())][tab]();
   carTimer(); carSwipe(); carAltura(); ponerPesos(document.getElementById('app'));
@@ -3839,7 +4180,7 @@ function pintar(anim){
   // las gráficas se animan cuando aparecen en pantalla
   const obs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('ver'); obs.unobserve(e.target); } }), {threshold:.35});
   app.querySelectorAll('.pastel, .barras').forEach(g => obs.observe(g));
-  const n = [['inicio','Inicio'],['cal','Calendario'],['cartera','Quincenas y tarjetas'],['stats','Estadísticas'],['perfil','Ajustes']];
+  const n = [['inicio','Inicio'],['cal','Calendario'],['cartera','Tarjetas'],['stats','Estadísticas'],['perfil','Mi perfil']];
   const calHoy = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><text x="12" y="18.6" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">${hoy().getDate()}</text></svg>`;   /* el número del día de hoy */
   const soloCar = tab === 4 && verCar;   /* 13.5.0: Carrusel de Inicio también con solo Atrás abajo a la derecha */
   const navEl = document.getElementById('nav'), solo = (tab === 0 && verAvisos) || soloCar;   // en Avisos: solo Atrás, abajo a la derecha
@@ -3894,7 +4235,13 @@ if(D.nube && D.nube.refresh && D.nube.verif) sincronizar().then(pintar).catch(()
 })();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
 // si llega una versión nueva de la web, recargar una vez para usarla
-if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => { if(!sessionStorage.recargado){ sessionStorage.recargado = 1; location.reload(); } });
+if('serviceWorker' in navigator && navigator.serviceWorker.controller){
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(!sessionStorage.recargado && !document.querySelector('.hoja, #entrada, #bienvenida')){
+      sessionStorage.recargado = 1; location.reload();
+    }
+  });
+}
 
 /* ================= Bienvenida, primer pago guiado y recorrido ================= */
 const AVS = ['🐶','🐱','🐼','🦊','🐰','🐻','🐨','🐯','🦁','🐸','🐧','🦄','🐵','🐹','🦉'];
@@ -3931,7 +4278,7 @@ function bvPintar(dir){
       <div class="b" style="margin:0 2px 8px">Tu nombre</div>${campo('nombre','¿Cómo te llamas?', BV.nom ?? D.nombre)}
       <div class="b" style="margin:0 2px 8px">Teléfono</div>${campo('tel','10 dígitos', BV.tel ?? D.miTel, 'inputmode="tel"')}
       <div class="b" style="margin:0 2px 8px">Correo</div>${campo('cor','tu@correo.com', BV.cor ?? D.miCorreo, 'type="email"')}
-      ${(D.nube && D.nube.uid) || window._sinCuenta ? '' : `<div class="b" style="margin:0 2px 8px">Contraseña de tu cuenta</div>${campo('clave','Mínimo 6 caracteres', BV.clave, 'type="password" autocomplete="new-password"')}
+      ${(D.nube && D.nube.uid) || window._sinCuentaSesion ? '' : `<div class="b" style="margin:0 2px 8px">Contraseña de tu cuenta</div>${campo('clave','Mínimo 6 caracteres', BV.clave, 'type="password" autocomplete="new-password"')}
       <p style="color:#6B7280;font-size:13px;line-height:1.4;margin:-4px 2px 14px">Con tu cuenta te llegan los pagos que comparten contigo${D.invLink ? ` (como el de ${esc(D.invLink.de || '')})` : ''} y se guarda tu respaldo. Te enviaremos un correo para verificarla.</p>`}
       <div style="display:flex;margin-top:8px">${btn('Continuar','perfilOk')}</div>`);
   } else {
@@ -3965,12 +4312,12 @@ function bvPintar(dir){
 function bvGuardaForm(){ const f = document.querySelector('#bv form'); if(!f) return; if(f.nombre) BV.nom = f.nombre.value; if(f.tel) BV.tel = f.tel.value; if(f.cor) BV.cor = f.cor.value; if(f.pn){ BV.v.nombre = f.pn.value; BV.v.monto = f.pm.value; } }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-bv]'); if(!b || !BV) return; const a = b.dataset.bv, v = BV.v;
-  if(navigator.vibrate) navigator.vibrate(20); bvGuardaForm();
+  vibrar(20); bvGuardaForm();
   if(a === 'av'){ BV.av = avatarURL(b.dataset.e, b.dataset.c); bvPintar(0); return; }
   if(a === 'perfilOk'){ if(!(BV.nom||'').trim()){ aviso('Escribe tu nombre'); return; }
     /* 13.10.4: la cuenta se crea aquí mismo (antes había que ir a Mi perfil → Cuenta y casi nadie lo hacía, así que los pagos compartidos nunca llegaban) */
     const cor0 = (BV.cor || '').trim().toLowerCase(), cl0 = BV.clave || '';
-    if(!(D.nube && D.nube.uid) && !window._sinCuenta && cor0){
+    if(!(D.nube && D.nube.uid) && !window._sinCuentaSesion && cor0){
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cor0)){ aviso('Revisa tu correo'); return; }
       if(cl0.length < 6){ aviso('Crea una contraseña de al menos 6 caracteres para tu cuenta'); return; }
       crearCuenta(cor0, cl0).then(() => aviso('Cuenta creada. Te enviamos un correo para verificarla'))
@@ -3987,7 +4334,7 @@ document.addEventListener('click', e => {
   if(a === 'guardar'){
     const h = hoy(), dd = +v.dia; let f = new Date(h.getFullYear(), h.getMonth(), Math.min(dd, new Date(h.getFullYear(), h.getMonth()+1, 0).getDate()));
     if(f < h) f = new Date(h.getFullYear(), h.getMonth()+1, Math.min(dd, new Date(h.getFullYear(), h.getMonth()+2, 0).getDate()));
-    const p = {id:Date.now(), nombre:v.nombre.trim(), monto:v.monto, vence:iso(f), frec:v.frec, cat:v.cat, credito:esCredito(v.cat), tipoCred:tipoCredDe(v.cat), compartido:false, miParte:50, pagado:false, hist:[]};
+    const p = {id:Date.now(), nombre:v.nombre.trim(), monto:v.monto, vence:iso(f), ancla:dd, frec:v.frec, cat:v.cat, credito:esCredito(v.cat), tipoCred:tipoCredDe(v.cat), compartido:false, miParte:50, pagado:false, hist:[]};
     D.pagos.push(p); guardar(); BV.creado = p.id; bvCerrar(); return; }
 });
 
@@ -4003,7 +4350,7 @@ function guiarActualizar(p){
       <div style="font-size:18px;font-weight:800">Envía la actualización</div><div style="font-size:14px;color:#3C4256;line-height:1.45;margin:6px 0 12px">Guardaste cambios en este pago compartido. Toca el botón iluminado para que a ${esc(nombreVisible(p.conQuien))} le lleguen al momento por Mis Pagos, con una notificación.</div>
       <div style="display:flex;justify-content:flex-end"><button data-g="omitir" style="color:#6B7280;padding:8px 6px">Ahora no</button></div></div>`;
     document.body.appendChild(capa);
-    capa.addEventListener('click', e => { if(navigator.vibrate) navigator.vibrate(20);
+    capa.addEventListener('click', e => { vibrar(20);
       const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       capa.remove(); if(inside) b.click(); });
   }, 500);
@@ -4096,7 +4443,7 @@ function guiaNovWeb(){
     marcar('inicio');
     const arriba0 = () => window.scrollTo({top:0, behavior:'smooth'});
     const pasos = [['Novedad: carrusel de tarjetas', 'La tarjeta principal ahora es un carrusel. Deslízala hacia los lados para ver Quincenas, Mis tarjetas, Estadísticas, Ahorros y Mi perfil; también cambia sola cada 6 segundos. Al tocar una tarjeta, abres su sección.', () => q('#app .carWrap'), null, arriba0]];
-    if(q('#app .anilloBtn')) pasos.push(['Marca como pagado con el anillo', 'En el Registro de pagos, toca el anillo de días restantes para marcar un pago como pagado. Si tocas el resto de la tarjeta, abres su detalle.', () => q('#app .anilloBtn'), null, () => {}]);
+    if(q('#listaPagos [data-act="anilloPagar"]')) pasos.push(['Marca como pagado con el anillo', 'En el Registro de pagos, toca el anillo de días restantes para marcar un pago como pagado. Si tocas el resto de la tarjeta, abres su detalle.', () => q('#listaPagos [data-act="anilloPagar"]'), null, () => {}]);
     pasos.push(['Elige tus tarjetas', 'En Mi perfil → Apariencia y diseño → Carrusel de Inicio decides qué tarjetas aparecen y en qué versión. Inicio siempre aparece.', null, null, arriba0]);
     guiaWeb(pasos, arriba0);
   } else if(tab === 1 && calSeg === 1 && !D.guiaNov.quin && q('#app .fqBtn')){
@@ -4133,7 +4480,7 @@ function recorridoWeb(id){
     ['Visualización de tus pagos en el calendario', `El pago de ${nom} vence el ${dia}. Cada día que contiene pagos se identifica con un color según su estado: verde indica que el pago ya fue realizado, mientras que amarillo señala un vencimiento dentro de los próximos 7 días. Además, la fecha actual aparece resaltada con un contorno.`, () => document.querySelector('.cal'), null, aCal],
     ['Planeación por quincena', 'En esta sección se muestra el monto que debes reservar de cada pago de nómina para cubrir tus compromisos. En el caso de los pagos compartidos, únicamente se considera tu parte proporcional. Cabe mencionar que los días de pago pueden modificarse en Mi perfil.', () => document.querySelector('#app .caja'), null, aQui],
     ['Accede a tus tarjetas', 'A continuación, selecciona el ícono de la cartera ubicado en la barra de navegación inferior. Allí podrás consultar y administrar tus tarjetas de crédito.', navB(2), aTar, aQui],
-    ['Administración de tus tarjetas', 'En esta sección se concentran tus tarjetas de crédito y departamentales. Para cada una podrás consultar su día de corte, la fecha límite de pago y el mejor día para realizar compras. Asimismo, la opción «¿Con cuál comprar hoy?» te sugiere la tarjeta más conveniente, y podrás copiar el número, la fecha de vencimiento o el CVV de forma segura. Con la lupa puedes localizar cualquier tarjeta por su nombre.', () => document.querySelector('#listaTj > *'), null, aTar],
+    ['Administración de tus tarjetas', 'En esta sección se concentran tus tarjetas de crédito y departamentales. Para cada una podrás consultar su día de corte, la fecha límite de pago y el mejor día para realizar compras. Asimismo, la opción «¿Con cuál comprar hoy?» te sugiere la tarjeta más conveniente. Confirma tu identidad para consultar o copiar los datos de pago. Con la lupa puedes localizar cualquier tarjeta por su nombre.', () => document.querySelector('#listaTj > *'), null, aTar],
     ['Consulta tus estadísticas', 'A continuación, selecciona el ícono de barras ubicado en la barra de navegación inferior. Allí podrás analizar de manera detallada el comportamiento de tus pagos.', navB(3), aEst, aTar],
     ['Recorrido completado', 'En esta sección podrás visualizar la distribución de tus gastos, el estado de tus ahorros y tu historial de pagos. Cabe señalar que puedes repetir este recorrido en cualquier momento desde Mi perfil, en la opción Ayuda.', () => null, null, aEst],
   ];
@@ -4180,7 +4527,7 @@ function recorridoWeb(id){
   const irA = (ant) => { const p = pasos[i]; if(p[4] !== ant[4]){ hueco.style.display = 'none'; globo.innerHTML = ''; p[4](); setTimeout(mostrar, 500); } else mostrar(); };
   capa.addEventListener('click', e => {
     const g = e.target.closest('[data-g]');
-    if(navigator.vibrate) navigator.vibrate(20);
+    vibrar(20);
     if(g){ const ant = pasos[i];
       if(g.dataset.g === 'omitir') return fin();
       if(g.dataset.g === 'atras'){ if(i){ i--; irA(ant); } return; }
@@ -4228,8 +4575,8 @@ const Bloq = (() => {
     <g class="blIco"><rect x="132" y="70" width="96" height="96" rx="30" fill="url(#blg)"/><circle cx="180" cy="118" r="30" fill="none" stroke="#4A68B8" stroke-width="6" stroke-dasharray="30 200" transform="rotate(200 180 118)" stroke-linecap="round"/><circle cx="180" cy="118" r="30" fill="none" stroke="#F08042" stroke-width="6" stroke-dasharray="136 200" transform="rotate(-75 180 118)" stroke-linecap="round"/>
     <rect x="164" y="103" width="32" height="29" rx="4" fill="#fff"/><path d="M164 107a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v4h-32z" fill="#F08042"/><path d="M171 120l6 6 11-11" fill="none" stroke="#1FA463" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
   const pantalla = (html) => { let c = document.getElementById('bloqueo'); if(!c){ c = document.createElement('div'); c.id = 'bloqueo'; document.body.appendChild(c); } c.innerHTML = `<div class="blFondo">${ilus()}<div class="caja blTar">${html}</div></div>`; return c; };
-  const temblar = el => { el.animate([{transform:'translateX(0)'},{transform:'translateX(12px)'},{transform:'translateX(-10px)'},{transform:'translateX(6px)'},{transform:'none'}], {duration:380}); if(navigator.vibrate) navigator.vibrate([40, 40, 40]); };
-  const cerrar = () => { abierta = true; const c = document.getElementById('bloqueo'); if(!c) return; if(navigator.vibrate) navigator.vibrate(20);
+  const temblar = el => { el.animate([{transform:'translateX(0)'},{transform:'translateX(12px)'},{transform:'translateX(-10px)'},{transform:'translateX(6px)'},{transform:'none'}], {duration:380}); vibrar([40, 40, 40]); };
+  const cerrar = () => { abierta = true; const c = document.getElementById('bloqueo'); if(!c) return; vibrar(20);
     c.animate([{opacity:1},{opacity:0, transform:'translateY(-20px)'}], {duration:280, easing:'cubic-bezier(.3,0,.15,1)'}).onfinish = () => c.remove(); };
   async function entrarConFace(){ try{ await usarCred(); cerrar(); }catch(e){ const p = document.getElementById('blPw'); if(p) p.focus(); } }
   async function mostrarEntrar(){
@@ -4243,7 +4590,7 @@ const Bloq = (() => {
       pw.placeholder = r === 'espera' || e > 0 ? 'Demasiados intentos. Espera ' + (e >= 60000 ? Math.ceil(e / 60000) + ' min' : Math.ceil(e / 1000) + ' s') : 'Contraseña incorrecta'; temblar(pw); vibrar([60]); } };
     c.querySelector('#blEnt').onclick = entrar; pw.onkeydown = e => { if(e.key === 'Enter') entrar(); };
     if(D.bloqueo.cred){ c.querySelector('#blFace').onclick = entrarConFace; setTimeout(entrarConFace, 500); }
-    c.querySelector('#blOlv').onclick = () => { if(navigator.vibrate) navigator.vibrate(15); mostrarRecuperar(); };
+    c.querySelector('#blOlv').onclick = () => { vibrar(15); mostrarRecuperar(); };
   }
   /* Olvidé mi contraseña: correo para restablecer la contraseña de la cuenta; con la nueva se comprueba que eres tú. Nunca abre sin comprobar. */
   function mostrarRecuperar(){
@@ -4299,7 +4646,46 @@ const Bloq = (() => {
     if(document.hidden){ ocultaDesde = Date.now(); return; }
     if(activo() && ocultaDesde && Date.now() - ocultaDesde > (D.bloqueoMin != null ? D.bloqueoMin : 10) * 60000 && !document.getElementById('bloqueo')){ abierta = false; mostrarEntrar(); }   /* si ya está la pantalla de entrada (p. ej. a medio recuperar), se queda como está */
     ocultaDesde = 0; });
+  function autorizar(titulo){
+    if(document.getElementById('bloqueo') || document.hidden) return Promise.resolve(false);
+    if(!activo()){
+      aviso('Configura el bloqueo de Mis Pagos para proteger estos datos.');
+      mostrarCrear(false);
+      return Promise.resolve(false);
+    }
+    volverAOcultar();
+    return new Promise(resolve => {
+      const actual = D.bloqueo;
+      const c = pantalla('<b style="font-size:21px" id="blTitulo"></b><p class="gris">Confirma tu identidad con la contraseña de bloqueo de Mis Pagos.</p><input type="password" id="blDatoPw" aria-label="Contraseña de bloqueo" autocomplete="off"><p id="blError" role="alert"></p><button class="btn lleno" id="blSi">Confirmar</button><button class="btn borde" id="blCancelar" style="margin-top:10px">Cancelar</button>');
+      c.querySelector('#blTitulo').textContent = titulo;
+      const pw = c.querySelector('#blDatoPw'), si = c.querySelector('#blSi');
+      let cerrado = false;
+      const fin = ok => {
+        if(cerrado) return;
+        cerrado = true; pw.value = ''; c.remove();
+        document.removeEventListener('visibilitychange', salir);
+        vibrar([12]); resolve(ok && actual === D.bloqueo && !document.hidden);
+      };
+      const salir = () => { if(document.hidden) fin(false); };
+      document.addEventListener('visibilitychange', salir);
+      c.querySelector('#blCancelar').onclick = () => fin(false);
+      si.onclick = async () => {
+        if(si.disabled) return;
+        si.disabled = true;
+        try{
+          const r = await intento(pw.value);
+          if(cerrado) return;
+          if(r === true){ fin(true); return; }
+          pw.value = ''; temblar(pw); pw.focus();
+          c.querySelector('#blError').textContent = espera() ? 'Demasiados intentos. Espera un momento.' : 'Contraseña incorrecta';
+        } catch(e){ fin(false); } finally { si.disabled = false; }
+      };
+      pw.onkeydown = e => { if(e.key === 'Enter') si.click(); if(e.key === 'Escape') fin(false); };
+      pw.focus();
+    });
+  }
   return {
+    autorizar,
     iniciar(){ if(activo() && !abierta){ mostrarEntrar(); return; }
       if(!activo() && !D.bloqueoPreg && D.pagos.length) setTimeout(() => { D.bloqueoPreg = true; guardar(); mostrarCrear(false); }, 1200); },
     ajustes(){ if(!activo()) return mostrarCrear(true);
@@ -4307,9 +4693,9 @@ const Bloq = (() => {
         <button class="dato" style="width:100%;padding:14px 0" data-act="blCambiar"><span>Cambiar contraseña</span><span class="gris">›</span></button>
         <button class="dato" style="width:100%;padding:14px 0;border-top:1px solid var(--line)" data-act="blQuitar"><span>Quitar el bloqueo</span><span class="gris">›</span></button></div>
         <button class="btn borde" style="margin-top:14px" data-act="cerrar">Cerrar</button>`); },
-    cambiar(){ cerrarHoja(); mostrarCrear(true); },
-    async quitar(){ const pw = prompt('Escribe tu contraseña para quitar el bloqueo'); if(pw === null) return;
-      if((await intento(pw)) !== true){ aviso(espera() > 0 ? 'Demasiados intentos. Espera un momento' : 'Contraseña incorrecta'); return; } D.bloqueo = null; guardar(); cerrarHoja(); pintar(); aviso('Bloqueo quitado'); }
+    async cambiar(){ if(await autorizar('Cambiar contraseña')){ cerrarHoja(); mostrarCrear(true); } },
+    async quitar(){ if(!await autorizar('Quitar el bloqueo')) return;
+      D.bloqueo = null; guardar(); cerrarHoja(); pintar(); aviso('Bloqueo quitado'); }
   };
 })();
 
